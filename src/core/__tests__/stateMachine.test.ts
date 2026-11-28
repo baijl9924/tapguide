@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BLIND_REVEAL_THRESHOLD,
   createPracticeState,
   getDurationSeconds,
   getProgressLabel,
@@ -174,5 +175,52 @@ describe('practiceReducer state machine', () => {
     const hit = practiceReducer(s, { type: 'TAP_HIT', now: 1100 });
     const done = practiceReducer(hit, { type: 'ADVANCE_STEP', now: 1200 });
     expect(getDurationSeconds(done)).toBe(1);
+  });
+
+  it('blind mastery mode hides red guide initially, reveals after 2 misses, and hides again on next step', () => {
+    let s = practiceReducer(createPracticeState(2), {
+      type: 'START_PRACTICE',
+      now: 1000,
+      mode: 'blind',
+    });
+    expect(s.mode).toBe('blind');
+    expect(s.guideRevealed).toBe(false);
+    expect(s.showFingerHint).toBe(false);
+
+    // 1st miss: still blind
+    s = practiceReducer(s, { type: 'TAP_MISS', point: { x: 10, y: 10 } });
+    expect(s.guideRevealed).toBe(false);
+    expect(s.showFingerHint).toBe(false);
+
+    // 2nd miss: gently reveals red guide as rescue
+    s = practiceReducer(s, { type: 'TAP_MISS', point: { x: 20, y: 20 } });
+    expect(s.stepWrongCount).toBe(BLIND_REVEAL_THRESHOLD);
+    expect(s.guideRevealed).toBe(true);
+    expect(s.showFingerHint).toBe(false);
+
+    // 3rd miss: finger arrow appears
+    s = practiceReducer(s, { type: 'TAP_MISS', point: { x: 30, y: 30 } });
+    expect(s.showFingerHint).toBe(true);
+
+    // Hit & advance -> step 2 returns to blind (guideRevealed: false)
+    s = practiceReducer(s, { type: 'TAP_HIT', now: 2000 });
+    expect(s.guideRevealed).toBe(true);
+    s = practiceReducer(s, { type: 'ADVANCE_STEP', now: 2800 });
+    expect(s.currentStepIndex).toBe(1);
+    expect(s.guideRevealed).toBe(false);
+    expect(s.showFingerHint).toBe(false);
+  });
+
+  it('allows switching from guided completion into blind mastery via RESTART', () => {
+    let s = practiceReducer(createPracticeState(1), { type: 'START_PRACTICE', now: 1000 });
+    s = practiceReducer(s, { type: 'TAP_HIT', now: 2000 });
+    s = practiceReducer(s, { type: 'ADVANCE_STEP', now: 2800 });
+    expect(s.phase).toBe('completed');
+    expect(s.mode).toBe('guided');
+
+    s = practiceReducer(s, { type: 'RESTART', now: 4000, mode: 'blind' });
+    expect(s.phase).toBe('practicing');
+    expect(s.mode).toBe('blind');
+    expect(s.guideRevealed).toBe(false);
   });
 });

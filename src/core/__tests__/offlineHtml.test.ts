@@ -84,4 +84,11 @@ describe('offlineHtml single-file exporter', () => {
     const html = generateOfflineHtml(withVoice);
     expect(html).toContain('data:audio/webm;base64,AAAA');
   });
+
+  it('includes SVG spotlight mask and blind mastery mode inside single-file offline export', () => {
+    const html = generateOfflineHtml(BUILTIN_TEMPLATES[0]);
+    expect(html).toContain('renderSpotlight');
+    expect(html).toContain('盲练巩固考核');
+    expect(html).toContain('关掉红圈，盲练一遍巩固！');
+  });
 });

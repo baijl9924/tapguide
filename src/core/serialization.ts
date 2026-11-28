@@ -53,6 +53,15 @@ function validateStep(raw: unknown, index: number): { ok: true; step: Step } | {
     return { ok: false, error: `第 ${index + 1} 步红圈坐标数值无效` };
   }
 
+  const shape =
+    raw.target.shape === 'rect'
+      ? ('rect' as const)
+      : raw.target.shape === 'circle'
+        ? ('circle' as const)
+        : undefined;
+  const tw = typeof raw.target.w === 'number' && Number.isFinite(raw.target.w) ? raw.target.w : undefined;
+  const th = typeof raw.target.h === 'number' && Number.isFinite(raw.target.h) ? raw.target.h : undefined;
+
   const text = typeof raw.text === 'string' ? raw.text.trim() : '';
   if (!text) {
     return { ok: false, error: `第 ${index + 1} 步缺少提示文字` };
@@ -61,9 +70,13 @@ function validateStep(raw: unknown, index: number): { ok: true; step: Step } | {
   const step: Step = {
     id,
     imageId,
-    target: clampTarget({ x: tx, y: ty, r: tr }),
+    target: clampTarget({ x: tx, y: ty, r: tr, shape, w: tw, h: th }),
     text,
   };
+
+  if (typeof raw.dialectHint === 'string' && raw.dialectHint.trim()) {
+    step.dialectHint = raw.dialectHint.trim();
+  }
 
   if (typeof raw.imageDataUrl === 'string' && raw.imageDataUrl.startsWith('data:')) {
     step.imageDataUrl = raw.imageDataUrl;

@@ -163,10 +163,40 @@ describe('geometry: coordinate round-trips & screen circle projection', () => {
   it('computes screen circle radius relative to short side for both portrait and landscape rects', () => {
     const portraitRect = { x: 50, y: 0, width: 300, height: 600 };
     const c1 = targetToScreenCircle({ x: 0.5, y: 0.5, r: 0.1 }, portraitRect);
-    expect(c1).toEqual({ cx: 200, cy: 300, radiusPx: 30 });
+    expect(c1).toEqual({
+      cx: 200,
+      cy: 300,
+      radiusPx: 30,
+      shape: 'circle',
+      widthPx: 60,
+      heightPx: 60,
+    });
 
     const landscapeRect = { x: 0, y: 80, width: 800, height: 400 };
     const c2 = targetToScreenCircle({ x: 0.25, y: 0.5, r: 0.1 }, landscapeRect);
-    expect(c2).toEqual({ cx: 200, cy: 280, radiusPx: 40 });
+    expect(c2).toEqual({
+      cx: 200,
+      cy: 280,
+      radiusPx: 40,
+      shape: 'circle',
+      widthPx: 80,
+      heightPx: 80,
+    });
+  });
+
+  it('computes rectangular target dimensions accurately and clamps rect bounds', () => {
+    const clamped = clampTarget({ x: 0.5, y: 0.4, r: 0.12, shape: 'rect', w: 2.0, h: 0.01 });
+    expect(clamped.shape).toBe('rect');
+    expect(clamped.w).toBe(0.94);
+    expect(clamped.h).toBe(0.08);
+
+    const rect = { x: 100, y: 20, width: 300, height: 600 };
+    const box = targetToScreenCircle(
+      { x: 0.5, y: 0.5, r: 0.1, shape: 'rect', w: 0.8, h: 0.12 },
+      rect,
+    );
+    expect(box.shape).toBe('rect');
+    expect(box.widthPx).toBeCloseTo(240, 4);
+    expect(box.heightPx).toBeCloseTo(72, 4);
   });
 });

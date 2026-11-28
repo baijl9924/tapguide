@@ -17,15 +17,22 @@ export interface Rect {
   height: number;
 }
 
+export type TargetShape = 'circle' | 'rect';
+
 /**
- * Target circle in normalized image coordinates.
- * - x, y: [0, 1] relative to image width and height
- * - r: [0.04, 0.30] relative to min(imageWidth, imageHeight), keeping circles round on every screen
+ * Target highlight zone in normalized image coordinates.
+ * - x, y: [0, 1] center relative to image width and height
+ * - r: [0.04, 0.30] radius relative to min(imageWidth, imageHeight) (used for circles & default size)
+ * - shape: 'circle' (default) or 'rect' (for wide buttons / list rows)
+ * - w, h: optional normalized width & height in [0.08, 0.92] when shape === 'rect'
  */
 export interface TargetCircle {
   x: number;
   y: number;
   r: number;
+  shape?: TargetShape;
+  w?: number;
+  h?: number;
 }
 
 export interface Step {
@@ -36,6 +43,8 @@ export interface Step {
   imageHeight?: number;
   target: TargetCircle;
   text: string;
+  /** Optional conversational dialect script suggestion for child recording */
+  dialectHint?: string;
   audioId?: string;
   audioDataUrl?: string;
   audioDurationSec?: number;
@@ -47,6 +56,7 @@ export interface Tutorial {
   title: string;
   subtitle?: string;
   category?: string;
+  accentColor?: string;
   estimatedMinutes?: number;
   isTemplate?: boolean;
   createdAt: number;
@@ -58,6 +68,9 @@ export interface ScreenCircle {
   cx: number;
   cy: number;
   radiusPx: number;
+  shape: TargetShape;
+  widthPx: number;
+  heightPx: number;
 }
 
 export interface HitTestResult {
@@ -74,13 +87,22 @@ export type PracticePhase =
   | 'step_success'
   | 'completed';
 
+/**
+ * - 'guided': Round 1 — spotlight + breathing red guide visible immediately
+ * - 'blind': Round 2 mastery test — guide hidden until 2 misses, testing true retention
+ */
+export type PracticeMode = 'guided' | 'blind';
+
 export interface PracticeState {
   phase: PracticePhase;
+  mode: PracticeMode;
   totalSteps: number;
   currentStepIndex: number;
   stepWrongCount: number;
   totalWrongTaps: number;
   firstTrySteps: number;
+  /** True in blind mode once elder misses 2 times and needs gentle guide reveal */
+  guideRevealed: boolean;
   showFingerHint: boolean;
   lastWrongPoint: Point | null;
   startedAt: number | null;
@@ -89,12 +111,12 @@ export interface PracticeState {
 }
 
 export type PracticeAction =
-  | { type: 'START_PRACTICE'; now: number }
+  | { type: 'START_PRACTICE'; now: number; mode?: PracticeMode }
   | { type: 'START_DEMO' }
   | { type: 'DEMO_ADVANCE' }
   | { type: 'DEMO_STOP' }
   | { type: 'TAP_HIT'; now: number }
   | { type: 'ADVANCE_STEP'; now: number }
   | { type: 'TAP_MISS'; point: Point }
-  | { type: 'RESTART'; now: number }
+  | { type: 'RESTART'; now: number; mode?: PracticeMode }
   | { type: 'BACK_TO_INTRO' };

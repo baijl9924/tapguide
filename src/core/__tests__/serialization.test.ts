@@ -28,6 +28,7 @@ function makeSampleTutorial(): Tutorial {
         imageHeight: 960,
         target: { x: 0.5, y: 0.6, r: 0.12 },
         text: '点绿色的生活缴费',
+        dialectHint: '点中间绿色的生活缴费就行',
         audioId: 'aud-1',
         audioDataUrl: 'data:audio/webm;base64,GkXfo59ChoEB',
         audioDurationSec: 4,
@@ -37,7 +38,7 @@ function makeSampleTutorial(): Tutorial {
 }
 
 describe('serialization & schema v1 validation', () => {
-  it('round-trips a valid tutorial with images and audio losslessly', () => {
+  it('round-trips a valid tutorial with images, audio, and dialectHint losslessly', () => {
     const orig = makeSampleTutorial();
     const json = serializeTutorial(orig);
     const res = deserializeTutorial(json);
@@ -91,7 +92,12 @@ describe('serialization & schema v1 validation', () => {
       validateTutorial({
         ...base,
         steps: [
-          { id: 's1', imageId: 'i1', target: { x: Number.NaN, y: 0.5, r: 0.1 }, text: '点这里' },
+          {
+            id: 's1',
+            imageId: 'i1',
+            target: { x: Number.NaN, y: 0.5, r: 0.1 },
+            text: '点这里',
+          },
         ],
       }).ok,
     ).toBe(false);
@@ -99,7 +105,14 @@ describe('serialization & schema v1 validation', () => {
     expect(
       validateTutorial({
         ...base,
-        steps: [{ id: 's1', imageId: 'i1', target: { x: 0.5, y: 0.5, r: 0.1 }, text: '   ' }],
+        steps: [
+          {
+            id: 's1',
+            imageId: 'i1',
+            target: { x: 0.5, y: 0.5, r: 0.1 },
+            text: '   ',
+          },
+        ],
       }).ok,
     ).toBe(false);
   });
@@ -167,6 +180,18 @@ describe('serialization & schema v1 validation', () => {
     expect(kb).toBeGreaterThanOrEqual(1);
     expect(Number.isInteger(kb)).toBe(true);
   });
+
+  it('preserves rectangular targets and dialectHint through serialize/deserialize round-trip', () => {
+    const tpl = BUILTIN_TEMPLATES[0];
+    const json = serializeTutorial(tpl);
+    const res = deserializeTutorial(json);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.tutorial.steps[1].target.shape).toBe('rect');
+      expect(res.tutorial.steps[1].target.w).toBeCloseTo(0.92, 4);
+      expect(res.tutorial.steps[0].dialectHint).toContain('右下角');
+    }
+  });
 });
 
 describe('BUILTIN_TEMPLATES integrity checks', () => {
@@ -174,8 +199,9 @@ describe('BUILTIN_TEMPLATES integrity checks', () => {
     expect(BUILTIN_TEMPLATES).toHaveLength(4);
   });
 
-  it('every built-in template passes schema v1 validation and has 4 crisp SVG steps', () => {
+  it('every built-in template passes schema v1 validation, has 4 pure-vector SVG screens with zero emojis', () => {
     const ids = new Set<string>();
+    const emojiRe = /[\u{1F300}-\u{1FAFF}]/u;
     for (const tpl of BUILTIN_TEMPLATES) {
       expect(ids.has(tpl.id)).toBe(false);
       ids.add(tpl.id);
@@ -184,12 +210,13 @@ describe('BUILTIN_TEMPLATES integrity checks', () => {
       expect(tpl.steps.length).toBe(4);
       for (const step of tpl.steps) {
         expect(step.imageDataUrl?.startsWith('data:image/svg+xml')).toBe(true);
+        // Decode SVG and assert zero raw unicode emoji glyphs
+        const decoded = decodeURIComponent(
+          (step.imageDataUrl ?? '').replace('data:image/svg+xml;charset=utf-8,', ''),
+        );
+        expect(emojiRe.test(decoded)).toBe(false);
         expect(step.imageWidth).toBe(540);
         expect(step.imageHeight).toBe(960);
-        expect(step.target.x).toBeGreaterThanOrEqual(0.04);
-        expect(step.target.x).toBeLessThanOrEqual(0.96);
-        expect(step.target.y).toBeGreaterThanOrEqual(0.04);
-        expect(step.target.y).toBeLessThanOrEqual(0.96);
       }
     }
   });

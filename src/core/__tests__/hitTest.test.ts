@@ -107,4 +107,18 @@ describe('hitTestScreen (container pixel coordinates)', () => {
     expect(hitTestScreen({ x: cx - 10, y: cy + 10 }, cornerTarget, rect).hit).toBe(true);
     expect(hitTestScreen({ x: rect.x + 20, y: rect.y + 20 }, cornerTarget, rect).hit).toBe(false);
   });
+
+  it('supports wide rounded-rectangle targets in both image space and screen space', () => {
+    const rowTarget = { x: 0.5, y: 0.36, r: 0.12, shape: 'rect' as const, w: 0.9, h: 0.11 };
+    // Tapping near far left edge of the wide row should HIT
+    expect(hitTest({ x: 0.1, y: 0.36 }, rowTarget, 1.2, { width: 540, height: 960 }).hit).toBe(true);
+    // Tapping far below the row should MISS
+    expect(hitTest({ x: 0.5, y: 0.65 }, rowTarget, 1.2, { width: 540, height: 960 }).hit).toBe(false);
+
+    // Screen space rect hit test
+    const leftEdgePt = { x: rect.x + 0.12 * rect.width, y: rect.y + 0.36 * rect.height };
+    const farBelowPt = { x: rect.x + 0.5 * rect.width, y: rect.y + 0.7 * rect.height };
+    expect(hitTestScreen(leftEdgePt, rowTarget, rect).hit).toBe(true);
+    expect(hitTestScreen(farBelowPt, rowTarget, rect).hit).toBe(false);
+  });
 });

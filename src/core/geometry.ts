@@ -4,6 +4,8 @@ export const MIN_TARGET_COORD = 0.04;
 export const MAX_TARGET_COORD = 0.96;
 export const MIN_TARGET_RADIUS = 0.04;
 export const MAX_TARGET_RADIUS = 0.3;
+export const MIN_RECT_DIM = 0.08;
+export const MAX_RECT_DIM = 0.94;
 
 export function clamp(value: number, min: number, max: number): number {
   if (Number.isNaN(value)) return min;
@@ -11,14 +13,22 @@ export function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Clamp target coordinates into safe normalized image bounds.
+ * Clamp target coordinates, radius, and optional rect dimensions into safe normalized bounds.
  */
 export function clampTarget(target: TargetCircle): TargetCircle {
-  return {
+  const clamped: TargetCircle = {
     x: clamp(target.x, MIN_TARGET_COORD, MAX_TARGET_COORD),
     y: clamp(target.y, MIN_TARGET_COORD, MAX_TARGET_COORD),
     r: clamp(target.r, MIN_TARGET_RADIUS, MAX_TARGET_RADIUS),
   };
+  if (target.shape === 'rect') {
+    clamped.shape = 'rect';
+    clamped.w = clamp(target.w ?? target.r * 2.8, MIN_RECT_DIM, MAX_RECT_DIM);
+    clamped.h = clamp(target.h ?? target.r * 1.35, MIN_RECT_DIM, MAX_RECT_DIM);
+  } else if (target.shape === 'circle') {
+    clamped.shape = 'circle';
+  }
+  return clamped;
 }
 
 /**
@@ -42,11 +52,9 @@ export function computeContainRect(container: Size, image: Size): Rect {
   let height: number;
 
   if (imageRatio > containerRatio) {
-    // Image is wider than container -> constrained by container width
     width = container.width;
     height = container.width / imageRatio;
   } else {
-    // Image is taller or equal -> constrained by container height
     height = container.height;
     width = container.height * imageRatio;
   }
@@ -57,9 +65,6 @@ export function computeContainRect(container: Size, image: Size): Rect {
   return { x, y, width, height };
 }
 
-/**
- * Converts a normalized [0, 1] image point to pixel coordinates in the container.
- */
 export function imageToScreenPoint(normPoint: Point, renderedRect: Rect): Point {
   return {
     x: renderedRect.x + normPoint.x * renderedRect.width,
@@ -67,10 +72,6 @@ export function imageToScreenPoint(normPoint: Point, renderedRect: Rect): Point 
   };
 }
 
-/**
- * Converts a container pixel coordinate to normalized [0, 1] image coordinates.
- * Returns null if the point falls outside the rendered image bounds or rect is empty.
- */
 export function screenToImagePoint(
   screenPoint: Point,
   renderedRect: Rect,
@@ -89,10 +90,6 @@ export function screenToImagePoint(
   return { x: relX, y: relY };
 }
 
-/**
- * Converts a container pixel coordinate to normalized image coordinates clamped to safe bounds.
- * Useful when dragging a target circle inside the creator editor.
- */
 export function screenToImagePointClamped(
   screenPoint: Point,
   renderedRect: Rect,
@@ -111,8 +108,8 @@ export function screenToImagePointClamped(
 }
 
 /**
- * Converts a normalized TargetCircle into screen pixels relative to the container.
- * Uses min(width, height) as radius reference so the red circle stays circular on every aspect ratio.
+ * Converts a normalized TargetCircle (circle or rounded rect) into screen pixels
+ * relative to the stage container.
  */
 export function targetToScreenCircle(
   target: TargetCircle,
@@ -120,9 +117,34 @@ export function targetToScreenCircle(
 ): ScreenCircle {
   const center = imageToScreenPoint({ x: target.x, y: target.y }, renderedRect);
   const shortSide = Math.min(renderedRect.width, renderedRect.height);
+  const radiusPx = target.r * shortSide;
+  const shape = target.shape === 'rect' ? 'rect' : 'circle';
+
+  if (shape === 'rect') {
+    const widthPx = Math.max(
+      radiusPx * 2,
+      (target.w ?? target.r * 2.8) * renderedRect.width,
+    );
+    const heightPx = Math.max(
+      44,
+      (target.h ?? target.r * 1.35) * renderedRect.height,
+    );
+    return {
+      cx: center.x,
+      cy: center.y,
+      radiusPx,
+      shape: 'rect',
+      widthPx,
+      heightPx,
+    };
+  }
+
   return {
     cx: center.x,
     cy: center.y,
-    radiusPx: target.r * shortSide,
+    radiusPx,
+    shape: 'circle',
+    widthPx: radiusPx * 2,
+    heightPx: radiusPx * 2,
   };
 }

@@ -9,7 +9,7 @@ export const MIN_EFFECTIVE_RADIUS_PX = 28;
 
 /**
  * Pure hit test in normalized image space.
- * Accepts optional image dimensions so distance calculation accounts for non-square aspect ratios.
+ * Supports both circular targets and rounded-rectangle targets (wide buttons / list rows).
  */
 export function hitTest(
   point: Point,
@@ -24,9 +24,30 @@ export function hitTest(
 
   const dx = (point.x - target.x) * w;
   const dy = (point.y - target.y) * h;
+
+  if (target.shape === 'rect') {
+    const halfW = ((target.w ?? target.r * 2.8) * w) / 2;
+    const halfH = ((target.h ?? target.r * 1.35) * h) / 2;
+    const pad = Math.min(halfW, halfH) * Math.max(0, safeTolerance - 1);
+    const effHalfW = halfW + pad;
+    const effHalfH = halfH + pad;
+    const excessX = Math.max(0, Math.abs(dx) - effHalfW);
+    const excessY = Math.max(0, Math.abs(dy) - effHalfH);
+    const distancePx = Math.hypot(excessX, excessY);
+    const effectiveRadiusPx = Math.min(effHalfW, effHalfH);
+    return {
+      hit: distancePx === 0,
+      distancePx,
+      effectiveRadiusPx,
+      normalizedDistance:
+        distancePx === 0
+          ? Math.max(Math.abs(dx) / Math.max(1e-6, effHalfW), Math.abs(dy) / Math.max(1e-6, effHalfH))
+          : 1 + distancePx / Math.max(1e-6, effectiveRadiusPx),
+    };
+  }
+
   const distancePx = Math.hypot(dx, dy);
   const effectiveRadiusPx = target.r * shortSide * safeTolerance;
-
   const normalizedDistance =
     effectiveRadiusPx > 0 ? distancePx / effectiveRadiusPx : Number.POSITIVE_INFINITY;
 
@@ -40,7 +61,7 @@ export function hitTest(
 
 /**
  * Hit test in container screen pixel coordinates against a target mapped onto renderedRect.
- * Applies both the relative tolerance multiplier and a minimum accessible pixel radius.
+ * Supports both circles and rounded rectangles with accessible minimum touch targets.
  */
 export function hitTestScreen(
   screenPoint: Point,
@@ -59,13 +80,33 @@ export function hitTestScreen(
   }
 
   const safeTolerance = Math.max(0.5, tolerance);
-  const screenCircle = targetToScreenCircle(target, renderedRect);
-  const dx = screenPoint.x - screenCircle.cx;
-  const dy = screenPoint.y - screenCircle.cy;
+  const screenShape = targetToScreenCircle(target, renderedRect);
+  const dx = screenPoint.x - screenShape.cx;
+  const dy = screenPoint.y - screenShape.cy;
+
+  if (screenShape.shape === 'rect') {
+    const pad = Math.max(8, Math.min(screenShape.widthPx, screenShape.heightPx) * 0.14) * safeTolerance;
+    const effHalfW = Math.max(minRadiusPx, screenShape.widthPx / 2 + pad);
+    const effHalfH = Math.max(minRadiusPx, screenShape.heightPx / 2 + pad);
+    const excessX = Math.max(0, Math.abs(dx) - effHalfW);
+    const excessY = Math.max(0, Math.abs(dy) - effHalfH);
+    const distancePx = Math.hypot(excessX, excessY);
+    const effectiveRadiusPx = Math.min(effHalfW, effHalfH);
+    return {
+      hit: distancePx === 0,
+      distancePx,
+      effectiveRadiusPx,
+      normalizedDistance:
+        distancePx === 0
+          ? Math.max(Math.abs(dx) / effHalfW, Math.abs(dy) / effHalfH)
+          : 1 + distancePx / effectiveRadiusPx,
+    };
+  }
+
   const distancePx = Math.hypot(dx, dy);
   const effectiveRadiusPx = Math.max(
     minRadiusPx,
-    screenCircle.radiusPx * safeTolerance,
+    screenShape.radiusPx * safeTolerance,
   );
   const normalizedDistance =
     effectiveRadiusPx > 0 ? distancePx / effectiveRadiusPx : Number.POSITIVE_INFINITY;
