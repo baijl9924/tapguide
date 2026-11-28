@@ -72,9 +72,10 @@ export function ElderPracticeView({
   const [toast, setToast] = useState<{ text: string; kind: 'ok' | 'warn' } | null>(null);
   const [containerSize, setContainerSize] = useState<Size>({ width: 0, height: 0 });
   const [naturalImageSize, setNaturalImageSize] = useState<Size>({
-    width: 540,
-    height: 960,
+    width: 780,
+    height: 1688,
   });
+  const [imgLoadFailed, setImgLoadFailed] = useState(false);
   const [missRipple, setMissRipple] = useState<{ point: Point; key: number } | null>(
     null,
   );
@@ -130,11 +131,27 @@ export function ElderPracticeView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Preload all step images on mount so stepping 1->N is 0ms instant & resilient
+  useEffect(() => {
+    const preloaded: HTMLImageElement[] = [];
+    for (const step of tutorial.steps) {
+      if (step.imageDataUrl) {
+        const img = new Image();
+        img.src = step.imageDataUrl;
+        preloaded.push(img);
+      }
+    }
+    return () => {
+      preloaded.length = 0;
+    };
+  }, [tutorial.steps]);
+
   useEffect(() => {
     if (!currentStep) return;
+    setImgLoadFailed(false);
     setNaturalImageSize({
-      width: currentStep.imageWidth || 540,
-      height: currentStep.imageHeight || 960,
+      width: currentStep.imageWidth || 780,
+      height: currentStep.imageHeight || 1688,
     });
   }, [currentStep]);
 
@@ -636,23 +653,35 @@ export function ElderPracticeView({
               width: `${renderedRect.width}px`,
               height: `${renderedRect.height}px`,
             }}
-            className="tg-step-enter pointer-events-none absolute overflow-hidden rounded-[26px] ring-[5px] ring-[#332E29] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+            className="tg-step-enter pointer-events-none absolute overflow-hidden rounded-[26px] bg-[#F5F6F8] ring-[5px] ring-[#332E29] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
           >
-            <img
-              src={currentStep.imageDataUrl}
-              alt={`第 ${state.currentStepIndex + 1} 步操作画面`}
-              onLoad={(e) => {
-                const img = e.currentTarget;
-                if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                  setNaturalImageSize({
-                    width: img.naturalWidth,
-                    height: img.naturalHeight,
-                  });
-                }
-              }}
-              draggable={false}
-              className="h-full w-full object-fill"
-            />
+            {imgLoadFailed ? (
+              <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-[#374151]">
+                <p className="text-base font-extrabold text-[#111827]">
+                  画面加载中断
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
+                  请检查本地预览服务是否开启，或刷新页面后重试。
+                </p>
+              </div>
+            ) : (
+              <img
+                src={currentStep.imageDataUrl}
+                alt={`第 ${state.currentStepIndex + 1} 步操作画面`}
+                onLoad={(e) => {
+                  const img = e.currentTarget;
+                  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                    setNaturalImageSize({
+                      width: img.naturalWidth,
+                      height: img.naturalHeight,
+                    });
+                  }
+                }}
+                onError={() => setImgLoadFailed(true)}
+                draggable={false}
+                className="h-full w-full object-fill"
+              />
+            )}
 
             {/* SVG Cutout Spotlight Mask: softly dims background while keeping target button 100% crystal bright! */}
             {screenTarget && showTargetGuide && spotlightOn && !isStepSuccess && (
