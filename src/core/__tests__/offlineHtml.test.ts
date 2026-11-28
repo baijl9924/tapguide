@@ -12,7 +12,7 @@ describe('offlineHtml single-file exporter', () => {
     expect(html).toContain('开始练习（带声音）');
     expect(html).toContain('先看一遍怎么点');
     expect(html).toContain('speechSynthesis');
-    expect(html).toContain('data:image/svg+xml');
+    expect(html).toContain('./screens/autopay-01.jpg');
   });
 
   it('contains zero external CDN script or stylesheet dependencies (100% offline)', () => {

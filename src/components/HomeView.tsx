@@ -24,6 +24,7 @@ import {
   playVictoryFanfare,
   unlockAudioOnGesture,
 } from '../services/audio';
+import { hydrateTutorialMedia } from '../services/media';
 import { triggerFileDownload } from '../services/storage';
 import {
   BrandMark,
@@ -146,8 +147,9 @@ export function HomeView({
     }, 480);
   };
 
-  const handleQuickDownloadHtml = (tutorial: Tutorial) => {
-    const html = generateOfflineHtml(tutorial);
+  const handleQuickDownloadHtml = async (tutorial: Tutorial) => {
+    const hydrated = await hydrateTutorialMedia(tutorial);
+    const html = generateOfflineHtml(hydrated);
     const safeName = tutorial.title.replace(/[\\/:*?"<>|]/g, '_') || '手把手教程';
     triggerFileDownload(html, `${safeName}-手把手演练.html`, 'text/html;charset=utf-8');
   };
@@ -320,16 +322,16 @@ export function HomeView({
                   </div>
                 )}
 
-                {/* Sleek Realistic Phone Bezel */}
-                <div className="relative w-[274px] rounded-[40px] border-[8px] border-[#111827] bg-[#111827] p-1.5 shadow-[0_32px_70px_-15px_rgba(17,24,39,0.28)]">
-                  <div className="relative h-[440px] w-full overflow-hidden rounded-[30px] bg-white">
+                {/* Sleek Realistic Phone Bezel (Exact 390:844 Retina Aspect) */}
+                <div className="relative w-[258px] rounded-[42px] border-[8px] border-[#111827] bg-[#111827] p-1.5 shadow-[0_32px_70px_-15px_rgba(17,24,39,0.28)]">
+                  <div className="relative aspect-[390/844] w-full overflow-hidden rounded-[30px] bg-white">
                     {heroDone ? (
                       <div className="flex h-full flex-col items-center justify-center bg-white p-6 text-center">
                         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E7F8EE] text-[#07C160]">
                           <CheckCircle2 className="h-10 w-10" />
                         </div>
                         <h3 className="mt-4 text-xl font-black text-[#111827]">
-                          4 步全点对啦
+                          {activeHeroTpl.steps.length} 步全点对啦
                         </h3>
                         <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
                           爸妈就是这样零压力练会的，下一步可关掉红框盲练巩固。
@@ -359,46 +361,46 @@ export function HomeView({
                           className="tg-step-enter h-full w-full object-fill"
                         />
 
-                        {/* SVG Cutout Spotlight */}
+                        {/* SVG Cutout Spotlight (Exact 390x844 coordinate space) */}
                         <svg
                           className="pointer-events-none absolute inset-0 h-full w-full"
-                          viewBox="0 0 242 440"
+                          viewBox="0 0 390 844"
                           preserveAspectRatio="none"
                         >
                           <defs>
                             <mask id="hero-phone-spot">
-                              <rect width="242" height="440" fill="white" />
+                              <rect width="390" height="844" fill="white" />
                               {heroStep.target.shape === 'rect' ? (
                                 <rect
                                   x={
-                                    heroStep.target.x * 242 -
-                                    ((heroStep.target.w ?? 0.4) * 242) / 2 -
-                                    2
+                                    heroStep.target.x * 390 -
+                                    ((heroStep.target.w ?? 0.4) * 390) / 2 -
+                                    3
                                   }
                                   y={
-                                    heroStep.target.y * 440 -
-                                    ((heroStep.target.h ?? 0.12) * 440) / 2 -
-                                    2
+                                    heroStep.target.y * 844 -
+                                    ((heroStep.target.h ?? 0.1) * 844) / 2 -
+                                    3
                                   }
-                                  width={(heroStep.target.w ?? 0.4) * 242 + 4}
-                                  height={(heroStep.target.h ?? 0.12) * 440 + 4}
-                                  rx="10"
+                                  width={(heroStep.target.w ?? 0.4) * 390 + 6}
+                                  height={(heroStep.target.h ?? 0.1) * 844 + 6}
+                                  rx="16"
                                   fill="black"
                                 />
                               ) : (
                                 <circle
-                                  cx={heroStep.target.x * 242}
-                                  cy={heroStep.target.y * 440}
-                                  r={Math.max(18, heroStep.target.r * 242) + 2}
+                                  cx={heroStep.target.x * 390}
+                                  cy={heroStep.target.y * 844}
+                                  r={Math.max(28, heroStep.target.r * 390) + 3}
                                   fill="black"
                                 />
                               )}
                             </mask>
                           </defs>
                           <rect
-                            width="242"
-                            height="440"
-                            fill="rgba(13,22,18,0.36)"
+                            width="390"
+                            height="844"
+                            fill="rgba(13,22,18,0.34)"
                             mask="url(#hero-phone-spot)"
                           />
                         </svg>
@@ -414,11 +416,11 @@ export function HomeView({
                             width:
                               heroStep.target.shape === 'rect'
                                 ? `${(heroStep.target.w ?? 0.4) * 100}%`
-                                : `${Math.max(22, heroStep.target.r * 200)}%`,
+                                : `${Math.max(18, heroStep.target.r * 200)}%`,
                             height:
                               heroStep.target.shape === 'rect'
-                                ? `${(heroStep.target.h ?? 0.12) * 100}%`
-                                : `${Math.max(13, heroStep.target.r * 114)}%`,
+                                ? `${(heroStep.target.h ?? 0.1) * 100}%`
+                                : `${Math.max(8.5, heroStep.target.r * 200 * (390 / 844))}%`,
                             borderRadius:
                               heroStep.target.shape === 'rect' ? '12px' : '9999px',
                           }}
@@ -438,7 +440,7 @@ export function HomeView({
                         {/* Clean Whitespace Step Floating Bar */}
                         <div
                           className={`pointer-events-none absolute right-2.5 left-2.5 z-10 rounded-xl border border-[#E5E7EB] bg-white/96 px-3 py-2 shadow-md ${
-                            heroStep.target.y > 0.78 ? 'bottom-16' : 'bottom-3'
+                            heroStep.target.y > 0.72 ? 'bottom-[18%]' : 'bottom-3'
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-[#6B7280]">
@@ -568,30 +570,45 @@ export function HomeView({
 
               {/* Right Live Visual Morphing Phone Showcase */}
               <div className="flex justify-center lg:col-span-6">
-                <div className="w-[290px] rounded-[38px] border-[7px] border-[#26352E] bg-[#16231D] p-2 shadow-2xl">
-                  <div className="relative h-[456px] w-full overflow-hidden rounded-[28px] bg-white">
+                <div className="w-[266px] rounded-[42px] border-[7px] border-[#26352E] bg-[#16231D] p-2 shadow-2xl">
+                  <div className="relative aspect-[390/844] w-full overflow-hidden rounded-[28px] bg-white">
                     <img
                       src={showcaseStep.imageDataUrl}
                       alt="长辈演练状态演示"
                       className="h-full w-full object-fill"
                     />
 
-                    {/* Spotlight when guided or rescue */}
+                    {/* Dynamic SVG Spotlight aligned directly to showcaseStep.target */}
                     {showcaseMode !== 'blind' && (
                       <svg
                         className="pointer-events-none absolute inset-0 h-full w-full"
-                        viewBox="0 0 256 456"
+                        viewBox="0 0 390 844"
                         preserveAspectRatio="none"
                       >
                         <defs>
                           <mask id="showcase-spot">
-                            <rect width="256" height="456" fill="white" />
-                            <rect x="8" y="138" width="240" height="58" rx="12" fill="black" />
+                            <rect width="390" height="844" fill="white" />
+                            <rect
+                              x={
+                                showcaseStep.target.x * 390 -
+                                ((showcaseStep.target.w ?? 0.94) * 390) / 2 -
+                                3
+                              }
+                              y={
+                                showcaseStep.target.y * 844 -
+                                ((showcaseStep.target.h ?? 0.083) * 844) / 2 -
+                                3
+                              }
+                              width={(showcaseStep.target.w ?? 0.94) * 390 + 6}
+                              height={(showcaseStep.target.h ?? 0.083) * 844 + 6}
+                              rx="16"
+                              fill="black"
+                            />
                           </mask>
                         </defs>
                         <rect
-                          width="256"
-                          height="456"
+                          width="390"
+                          height="844"
                           fill="rgba(13,22,18,0.44)"
                           mask="url(#showcase-spot)"
                         />
@@ -601,8 +618,13 @@ export function HomeView({
                     {/* Target Red Box in guided & rescue */}
                     {showcaseMode !== 'blind' && (
                       <div
-                        style={{ left: '50%', top: '36.6%', width: '92%', height: '12%' }}
-                        className="tg-ring-breathe pointer-events-none absolute z-10 rounded-xl border-[3.5px] border-[#E5252A]"
+                        style={{
+                          left: `${showcaseStep.target.x * 100}%`,
+                          top: `${showcaseStep.target.y * 100}%`,
+                          width: `${(showcaseStep.target.w ?? 0.94) * 100}%`,
+                          height: `${(showcaseStep.target.h ?? 0.083) * 100}%`,
+                        }}
+                        className="tg-ring-base tg-ring-breathe pointer-events-none absolute z-10 rounded-xl border-[3.5px] border-[#E5252A]"
                       />
                     )}
 
@@ -620,7 +642,10 @@ export function HomeView({
                           看箭头这里，点红框！
                         </div>
                         <div
-                          style={{ left: '50%', top: '46%' }}
+                          style={{
+                            left: `${showcaseStep.target.x * 100}%`,
+                            top: `${(showcaseStep.target.y + (showcaseStep.target.h ?? 0.083) / 2 + 0.045) * 100}%`,
+                          }}
                           className="tg-finger-up pointer-events-none absolute z-20 rounded-full border-2 border-white bg-[#E5252A] px-3.5 py-1 text-sm font-black text-white shadow-lg"
                         >
                           ↑ 点这里
@@ -634,7 +659,7 @@ export function HomeView({
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#E5252A]">
                           <Volume2 className="h-5 w-5" />
                         </span>
-                        <div className="text-[17px] font-black leading-snug">
+                        <div className="text-[16px] font-black leading-snug">
                           第 2 步：点绿图标「服务」
                         </div>
                       </div>
@@ -656,7 +681,7 @@ export function HomeView({
                 4 个爸妈最常求助的场景，打开即练
               </h2>
               <p className="mt-2 text-[15px] text-[#4B5563]">
-                全部内置原创矢量示意屏，可直接演练、观看滑行小手演示，或一键套用改红框、导出离线页与 A4 折页。
+                内置 4 套完整真实操作流程（共 21 步高清手机实景屏），可直接演练、观看滑行小手演示，或一键套用改红框、导出离线页与 A4 折页。
               </p>
             </div>
           </div>
@@ -669,17 +694,17 @@ export function HomeView({
                   idx % 2 === 1 ? 'md:border-l md:border-[#E5E7EB] md:pl-8' : 'md:pr-8'
                 } ${idx >= 2 ? 'md:border-t md:border-[#E5E7EB]' : ''}`}
               >
-                {/* Crisp Phone Thumbnail (Zero Black Letterbox!) */}
+                {/* Crisp Phone Thumbnail (Exact 390:844 Ratio, Zero Distortion) */}
                 <button
                   type="button"
                   onClick={() => onStartPractice(tpl, false)}
                   aria-label={`进入演练：${tpl.title}`}
-                  className="group relative mx-auto w-[124px] shrink-0 overflow-hidden rounded-[22px] border-[4px] border-[#111827] bg-white shadow-md transition hover:-translate-y-0.5 hover:shadow-xl sm:mx-0"
+                  className="group relative mx-auto w-[114px] shrink-0 overflow-hidden rounded-[22px] border-[4px] border-[#111827] bg-white shadow-md transition hover:-translate-y-0.5 hover:shadow-xl sm:mx-0"
                 >
                   <img
                     src={tpl.steps[0].imageDataUrl}
                     alt={tpl.title}
-                    className="block h-[220px] w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+                    className="block aspect-[390/844] w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
                   />
                 </button>
 
@@ -733,7 +758,7 @@ export function HomeView({
                   <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-bold text-[#6B7280]">
                     <button
                       type="button"
-                      onClick={() => handleQuickDownloadHtml(tpl)}
+                      onClick={() => void handleQuickDownloadHtml(tpl)}
                       className="inline-flex items-center gap-1 hover:text-[#111827] hover:underline"
                     >
                       <Download className="h-3.5 w-3.5" />
@@ -940,7 +965,7 @@ export function HomeView({
             <BrandMark className="h-5 w-5" />
             <span className="font-bold text-[#111827]">手把手卡片 TapGuide</span>
           </div>
-          <span>2026 Qoder 高校创造力大赛 Hack4Good 作品 · 全部示意界面均为原创纯矢量绘制</span>
+          <span>2026 Qoder 高校创造力大赛 Hack4Good 作品 · 内置 4 套完整实景演练流程（共 21 步），原创合成零隐私泄露</span>
         </div>
       </footer>
     </div>

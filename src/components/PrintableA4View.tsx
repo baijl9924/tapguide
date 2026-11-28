@@ -71,7 +71,7 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                     : 'text-[#4B5563]'
                 }`}
               >
-                四格口袋折页
+                双列口袋折页
               </button>
               <button
                 type="button"
@@ -82,7 +82,7 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                     : 'text-[#4B5563]'
                 }`}
               >
-                两格特大字版
+                单列特大字版
               </button>
             </div>
 
@@ -167,17 +167,21 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
             }`}
           >
             {tutorial.steps.map((step, index) => {
-              const iw = step.imageWidth || 540;
-              const ih = step.imageHeight || 960;
+              const iw = step.imageWidth || 780;
+              const ih = step.imageHeight || 1688;
               const shortSide = Math.min(iw, ih);
               const cx = step.target.x * iw;
               const cy = step.target.y * ih;
               const r = step.target.r * shortSide;
               const isRect = step.target.shape === 'rect';
-              const rw = isRect ? Math.max(r * 2, (step.target.w ?? step.target.r * 2.8) * iw) : r * 2;
-              const rh = isRect ? Math.max(56, (step.target.h ?? step.target.r * 1.35) * ih) : r * 2;
-              const badgeX = Math.min(iw - 30, cx + (isRect ? rw / 2 : r) - 4);
-              const badgeY = Math.max(30, cy - (isRect ? rh / 2 : r) + 4);
+              const rw = isRect ? Math.max(r * 1.4, (step.target.w ?? step.target.r * 2.8) * iw) : r * 2;
+              const rh = isRect ? Math.max(shortSide * 0.08, (step.target.h ?? step.target.r * 1.35) * ih) : r * 2;
+              const badgeR = Math.round(shortSide * 0.044);
+              const strokeOuter = Math.round(shortSide * 0.028);
+              const strokeInner = Math.round(shortSide * 0.017);
+              const rxVal = Math.round(shortSide * 0.045);
+              const badgeX = Math.min(iw - badgeR - 6, cx + (isRect ? rw / 2 : r) - 4);
+              const badgeY = Math.max(badgeR + 6, cy - (isRect ? rh / 2 : r) + 4);
 
               return (
                 <section
@@ -230,20 +234,20 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                               y={cy - rh / 2}
                               width={rw}
                               height={rh}
-                              rx="26"
+                              rx={rxVal}
                               fill="rgba(220,38,38,0.08)"
                               stroke="#FFFFFF"
-                              strokeWidth="16"
+                              strokeWidth={strokeOuter}
                             />
                             <rect
                               x={cx - rw / 2}
                               y={cy - rh / 2}
                               width={rw}
                               height={rh}
-                              rx="26"
+                              rx={rxVal}
                               fill="none"
                               stroke="#DC2626"
-                              strokeWidth="10"
+                              strokeWidth={strokeInner}
                             />
                           </>
                         ) : (
@@ -254,7 +258,7 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                               r={r * 1.08}
                               fill="rgba(220,38,38,0.08)"
                               stroke="#FFFFFF"
-                              strokeWidth="16"
+                              strokeWidth={strokeOuter}
                             />
                             <circle
                               cx={cx}
@@ -262,7 +266,7 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                               r={r * 1.08}
                               fill="none"
                               stroke="#DC2626"
-                              strokeWidth="10"
+                              strokeWidth={strokeInner}
                             />
                           </>
                         )}
@@ -270,18 +274,18 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                         <circle
                           cx={badgeX}
                           cy={badgeY}
-                          r="24"
+                          r={badgeR}
                           fill="#DC2626"
                           stroke="#FFFFFF"
-                          strokeWidth="5"
+                          strokeWidth={Math.max(4, Math.round(badgeR * 0.22))}
                         />
                         <text
                           x={badgeX}
-                          y={badgeY + 9}
+                          y={badgeY + Math.round(badgeR * 0.36)}
                           textAnchor="middle"
                           fill="#FFFFFF"
                           fontWeight="900"
-                          fontSize="26"
+                          fontSize={Math.round(badgeR * 1.08)}
                         >
                           {index + 1}
                         </text>

@@ -39,8 +39,8 @@ export async function exportTutorialPngPoster(tutorial: Tutorial): Promise<strin
   const cols = 2;
   const gap = 32;
   const cardW = (width - pad * 2 - gap) / cols;
-  const phoneW = 290;
-  const phoneH = 515;
+  const phoneW = 276;
+  const phoneH = 597;
   const cardH = phoneH + 178;
   const rows = Math.max(1, Math.ceil(tutorial.steps.length / cols));
   const height = headerH + rows * cardH + Math.max(0, rows - 1) * gap + footerH + pad;
@@ -125,22 +125,32 @@ export async function exportTutorialPngPoster(tutorial: Tutorial): Promise<strin
     if (step.imageDataUrl) {
       try {
         const img = await loadImg(step.imageDataUrl);
+        const natW = img.naturalWidth || step.imageWidth || phoneW;
+        const natH = img.naturalHeight || step.imageHeight || phoneH;
+        const scale = Math.min(phoneW / natW, phoneH / natH);
+        const drawW = natW * scale;
+        const drawH = natH * scale;
+        const drawX = px + (phoneW - drawW) / 2;
+        const drawY = py + (phoneH - drawH) / 2;
+
         ctx.save();
         drawRoundedRect(ctx, px, py, phoneW, phoneH, 20);
         ctx.clip();
-        ctx.drawImage(img, px, py, phoneW, phoneH);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(px, py, phoneW, phoneH);
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
-        // Draw crisp red highlight target (circle or rect)
-        const tx = px + step.target.x * phoneW;
-        const ty = py + step.target.y * phoneH;
-        const shortSide = Math.min(phoneW, phoneH);
+        // Draw crisp red highlight target (circle or rect) mapped to rendered image box
+        const tx = drawX + step.target.x * drawW;
+        const ty = drawY + step.target.y * drawH;
+        const shortSide = Math.min(drawW, drawH);
         const r = Math.max(20, step.target.r * shortSide);
 
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 9;
         if (step.target.shape === 'rect') {
-          const rw = Math.max(r * 2, (step.target.w ?? step.target.r * 2.8) * phoneW);
-          const rh = Math.max(36, (step.target.h ?? step.target.r * 1.35) * phoneH);
+          const rw = Math.max(r * 1.4, (step.target.w ?? step.target.r * 2.8) * drawW);
+          const rh = Math.max(32, (step.target.h ?? step.target.r * 1.35) * drawH);
           drawRoundedRect(ctx, tx - rw / 2, ty - rh / 2, rw, rh, 14);
           ctx.stroke();
           ctx.strokeStyle = '#DC2626';

@@ -78,7 +78,11 @@ function validateStep(raw: unknown, index: number): { ok: true; step: Step } | {
     step.dialectHint = raw.dialectHint.trim();
   }
 
-  if (typeof raw.imageDataUrl === 'string' && raw.imageDataUrl.startsWith('data:')) {
+  if (
+    typeof raw.imageDataUrl === 'string' &&
+    (raw.imageDataUrl.startsWith('data:image/') ||
+      (raw.imageDataUrl.startsWith('./screens/') && !raw.imageDataUrl.includes('..')))
+  ) {
     step.imageDataUrl = raw.imageDataUrl;
   }
   if (typeof raw.imageWidth === 'number' && raw.imageWidth > 0) {

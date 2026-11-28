@@ -17,6 +17,7 @@ import {
 import { generateOfflineHtml } from '../core/offlineHtml';
 import { estimatePayloadSizeKB, serializeTutorial } from '../core/serialization';
 import type { Tutorial } from '../core/types';
+import { hydrateTutorialMedia } from '../services/media';
 import { triggerFileDownload } from '../services/storage';
 
 interface ShareExportModalProps {
@@ -43,6 +44,7 @@ export function ShareExportModal({
   const [copiedWechat, setCopiedWechat] = useState(false);
   const [downloadedHtml, setDownloadedHtml] = useState(false);
   const [downloadedJson, setDownloadedJson] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [qrSvg, setQrSvg] = useState<string>('');
 
   const shareUrl = (() => {
@@ -57,7 +59,10 @@ export function ShareExportModal({
     ? `爸/妈，我给您找了一份《${tutorial.title}》的手把手模拟练习，不用怕点错扣钱！点这个链接进去照着红框点两遍就会啦：\n${shareUrl}`
     : `爸/妈，我刚给您做了一份《${tutorial.title}》的专属练习卡片！把刚发您的离线文件点右上角「用浏览器打开」，就能跟着红框和我的语音练两遍，点错也不扣钱~`;
 
-  const estimatedKB = estimatePayloadSizeKB(tutorial);
+  const unhydratedBuiltins = tutorial.steps.filter(
+    (s) => Boolean(s.imageDataUrl) && !s.imageDataUrl?.startsWith('data:'),
+  ).length;
+  const estimatedKB = estimatePayloadSizeKB(tutorial) + unhydratedBuiltins * 135;
   const voiceCount = tutorial.steps.filter((s) => Boolean(s.audioDataUrl)).length;
 
   useEffect(() => {
@@ -98,34 +103,52 @@ export function ShareExportModal({
     }
   };
 
-  const handleDownloadOfflineHtml = () => {
-    const html = generateOfflineHtml(tutorial);
-    triggerFileDownload(
-      html,
-      `${sanitizeFilename(tutorial.title)}-手把手演练.html`,
-      'text/html;charset=utf-8',
-    );
-    setDownloadedHtml(true);
-    setTimeout(() => setDownloadedHtml(false), 2500);
+  const handleDownloadOfflineHtml = async () => {
+    setExporting(true);
+    try {
+      const hydrated = await hydrateTutorialMedia(tutorial);
+      const html = generateOfflineHtml(hydrated);
+      triggerFileDownload(
+        html,
+        `${sanitizeFilename(tutorial.title)}-手把手演练.html`,
+        'text/html;charset=utf-8',
+      );
+      setDownloadedHtml(true);
+      setTimeout(() => setDownloadedHtml(false), 2500);
+    } finally {
+      setExporting(false);
+    }
   };
 
-  const handlePreviewOfflineHtml = () => {
-    const html = generateOfflineHtml(tutorial);
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    window.open(url, '_blank', 'noopener,noreferrer');
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  const handlePreviewOfflineHtml = async () => {
+    setExporting(true);
+    try {
+      const hydrated = await hydrateTutorialMedia(tutorial);
+      const html = generateOfflineHtml(hydrated);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } finally {
+      setExporting(false);
+    }
   };
 
-  const handleDownloadJson = () => {
-    const json = serializeTutorial(tutorial);
-    triggerFileDownload(
-      json,
-      `${sanitizeFilename(tutorial.title)}.tapguide.json`,
-      'application/json;charset=utf-8',
-    );
-    setDownloadedJson(true);
-    setTimeout(() => setDownloadedJson(false), 2500);
+  const handleDownloadJson = async () => {
+    setExporting(true);
+    try {
+      const hydrated = await hydrateTutorialMedia(tutorial);
+      const json = serializeTutorial(hydrated);
+      triggerFileDownload(
+        json,
+        `${sanitizeFilename(tutorial.title)}.tapguide.json`,
+        'application/json;charset=utf-8',
+      );
+      setDownloadedJson(true);
+      setTimeout(() => setDownloadedJson(false), 2500);
+    } finally {
+      setExporting(false);
+    }
   };
 
   const tabs: { id: ExportTab; label: string; icon: typeof Share2 }[] = [
@@ -329,14 +352,17 @@ export function ShareExportModal({
               <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
-                  onClick={handleDownloadOfflineHtml}
-                  className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#111827] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#07C160]"
+                  disabled={exporting}
+                  onClick={() => void handleDownloadOfflineHtml()}
+                  className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#111827] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#07C160] disabled:opacity-60"
                 >
                   {downloadedHtml ? (
                     <>
                       <Check className="h-5 w-5" />
                       已下载离线演练文件！
                     </>
+                  ) : exporting ? (
+                    <>正在打包离线图文…</>
                   ) : (
                     <>
                       <Download className="h-5 w-5" />
@@ -346,8 +372,9 @@ export function ShareExportModal({
                 </button>
                 <button
                   type="button"
-                  onClick={handlePreviewOfflineHtml}
-                  className="inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-sm font-extrabold text-[#1E1B18] hover:bg-[#FBF8F3]"
+                  disabled={exporting}
+                  onClick={() => void handlePreviewOfflineHtml()}
+                  className="inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-sm font-extrabold text-[#1E1B18] hover:bg-[#FBF8F3] disabled:opacity-60"
                 >
                   <ExternalLink className="h-4 w-4" />
                   新窗口试跑离线页
@@ -367,7 +394,7 @@ export function ShareExportModal({
 
               <ul className="mt-4 grid grid-cols-1 gap-2 text-sm text-[#44403C] sm:grid-cols-2">
                 <li className="rounded-xl bg-[#FBF8F3] px-3 py-2.5 font-semibold">
-                  ✓ 四格口袋折页 / 两格特大字版
+                  ✓ 双列口袋折页 / 单列特大字版
                 </li>
                 <li className="rounded-xl bg-[#FBF8F3] px-3 py-2.5 font-semibold">
                   ✓ 一键导出高清 PNG 微信长图
@@ -399,8 +426,9 @@ export function ShareExportModal({
 
               <button
                 type="button"
-                onClick={handleDownloadJson}
-                className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#1E1B18] bg-white px-5 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+                disabled={exporting}
+                onClick={() => void handleDownloadJson()}
+                className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#1E1B18] bg-white px-5 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3] disabled:opacity-60"
               >
                 {downloadedJson ? (
                   <>

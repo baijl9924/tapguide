@@ -5,3 +5,4 @@ dist/
 coverage/
 *.tsbuildinfo
 .taste-skill/
+scripts/assets/

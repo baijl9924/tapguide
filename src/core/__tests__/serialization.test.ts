@@ -188,35 +188,37 @@ describe('serialization & schema v1 validation', () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.tutorial.steps[1].target.shape).toBe('rect');
-      expect(res.tutorial.steps[1].target.w).toBeCloseTo(0.92, 4);
+      expect(res.tutorial.steps[1].target.w).toBeCloseTo(0.94, 4);
       expect(res.tutorial.steps[0].dialectHint).toContain('右下角');
     }
   });
 });
 
 describe('BUILTIN_TEMPLATES integrity checks', () => {
-  it('provides exactly 4 built-in high-frequency templates', () => {
+  it('provides exactly 4 built-in high-frequency realistic flows (21 steps total)', () => {
     expect(BUILTIN_TEMPLATES).toHaveLength(4);
+    const stepCounts = BUILTIN_TEMPLATES.map((t) => t.steps.length);
+    expect(stepCounts).toEqual([6, 5, 5, 5]);
+    expect(stepCounts.reduce((a, b) => a + b, 0)).toBe(21);
   });
 
-  it('every built-in template passes schema v1 validation, has 4 pure-vector SVG screens with zero emojis', () => {
+  it('every built-in template passes schema v1 validation with Retina 780x1688 assets and safe local paths', () => {
     const ids = new Set<string>();
-    const emojiRe = /[\u{1F300}-\u{1FAFF}]/u;
     for (const tpl of BUILTIN_TEMPLATES) {
       expect(ids.has(tpl.id)).toBe(false);
       ids.add(tpl.id);
       const check = validateTutorial(tpl);
       expect(check.ok).toBe(true);
-      expect(tpl.steps.length).toBe(4);
+      expect(tpl.steps.length).toBeGreaterThanOrEqual(5);
       for (const step of tpl.steps) {
-        expect(step.imageDataUrl?.startsWith('data:image/svg+xml')).toBe(true);
-        // Decode SVG and assert zero raw unicode emoji glyphs
-        const decoded = decodeURIComponent(
-          (step.imageDataUrl ?? '').replace('data:image/svg+xml;charset=utf-8,', ''),
-        );
-        expect(emojiRe.test(decoded)).toBe(false);
-        expect(step.imageWidth).toBe(540);
-        expect(step.imageHeight).toBe(960);
+        expect(step.imageDataUrl?.startsWith('./screens/')).toBe(true);
+        expect(step.imageDataUrl?.endsWith('.jpg')).toBe(true);
+        expect(step.imageWidth).toBe(780);
+        expect(step.imageHeight).toBe(1688);
+        expect(step.target.x).toBeGreaterThan(0);
+        expect(step.target.x).toBeLessThan(1);
+        expect(step.target.y).toBeGreaterThan(0);
+        expect(step.target.y).toBeLessThan(1);
       }
     }
   });

@@ -1,3 +1,5 @@
+import type { Tutorial } from '../core/types';
+
 export interface CompressedImageResult {
   dataUrl: string;
   width: number;
@@ -65,6 +67,41 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error('图片读取失败，请选择常见 PNG/JPG/WebP 截图'));
     img.src = src;
   });
+}
+
+async function urlToDataUrl(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const blob = await res.blob();
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () =>
+      typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('encode failed'));
+    reader.onerror = () => reject(new Error('read failed'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Hydrates any relative built-in screenshot URLs (e.g. `./screens/*.jpg`) into
+ * self-contained Base64 DataURLs so exported offline HTML and `.tapguide.json`
+ * files work 100% offline with zero network dependencies.
+ */
+export async function hydrateTutorialMedia(tutorial: Tutorial): Promise<Tutorial> {
+  const steps = await Promise.all(
+    tutorial.steps.map(async (step) => {
+      if (!step.imageDataUrl || step.imageDataUrl.startsWith('data:')) {
+        return step;
+      }
+      try {
+        const embedded = await urlToDataUrl(step.imageDataUrl);
+        return { ...step, imageDataUrl: embedded };
+      } catch {
+        return step;
+      }
+    }),
+  );
+  return { ...tutorial, steps };
 }
 
 /**
