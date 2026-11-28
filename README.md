@@ -47,7 +47,7 @@ npm install
 # 本地开发预览
 npm run dev
 
-# 运行全部单元测试（72 项核心逻辑测试）
+# 运行全部单元测试（78 项核心逻辑与零 Emoji 矢量校验测试）
 npm test
 
 # 构建纯静态产物（输出至 dist/，可直接部署到 Qoder Sites）
