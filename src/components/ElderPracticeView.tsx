@@ -10,8 +10,12 @@ import {
 } from 'react';
 import {
   ArrowLeft,
+  Award,
+  Check,
   CheckCircle2,
   Eye,
+  EyeOff,
+  Flame,
   Home,
   Play,
   Printer,
@@ -32,7 +36,7 @@ import {
   getProgressLabel,
   practiceReducer,
 } from '../core/stateMachine';
-import type { Point, Size, Tutorial } from '../core/types';
+import type { Point, PracticeMode, Size, Tutorial } from '../core/types';
 import {
   playGentleMissTone,
   playStepVoice,
@@ -59,10 +63,11 @@ export function ElderPracticeView({
   const [state, dispatch] = useReducer(
     practiceReducer,
     tutorial.steps.length,
-    createPracticeState,
+    (count) => createPracticeState(count, 'guided'),
   );
   const [xlFont, setXlFont] = useState(false);
   const [slowVoice, setSlowVoice] = useState(true);
+  const [spotlightOn, setSpotlightOn] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [toast, setToast] = useState<{ text: string; kind: 'ok' | 'warn' } | null>(null);
   const [containerSize, setContainerSize] = useState<Size>({ width: 0, height: 0 });
@@ -73,20 +78,26 @@ export function ElderPracticeView({
   const [missRipple, setMissRipple] = useState<{ point: Point; key: number } | null>(
     null,
   );
+  // Demo gliding virtual finger state: 'entering' -> 'gliding' -> 'pressing'
+  const [demoStage, setDemoStage] = useState<'entering' | 'gliding' | 'pressing'>(
+    'entering',
+  );
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const demoTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const currentStep = tutorial.steps[state.currentStepIndex];
 
-  // Measure stage dimensions synchronously before paint for instant alignment
+  // Measure stage dimensions synchronously before paint for instant zero-flash alignment
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const updateSize = () => {
-      setContainerSize({ width: el.clientWidth, height: el.clientHeight });
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        setContainerSize({ width: el.clientWidth, height: el.clientHeight });
+      }
     };
     updateSize();
     const ro = new ResizeObserver(updateSize);
@@ -98,26 +109,27 @@ export function ElderPracticeView({
     };
   }, [state.phase]);
 
-  // Cleanup audio and timers on unmount
+  const clearDemoTimers = useCallback(() => {
+    demoTimersRef.current.forEach((t) => clearTimeout(t));
+    demoTimersRef.current = [];
+  }, []);
+
   useEffect(() => {
     return () => {
       stopAllVoice();
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
+      clearDemoTimers();
     };
-  }, []);
+  }, [clearDemoTimers]);
 
-  // Optional auto-demo trigger if user clicked "先看演示" from home
   useEffect(() => {
     if (startInDemo && state.phase === 'intro' && tutorial.steps.length > 0) {
       dispatch({ type: 'START_DEMO' });
     }
-    // Only run on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Update natural size fallback when step changes
   useEffect(() => {
     if (!currentStep) return;
     setNaturalImageSize({
@@ -129,7 +141,7 @@ export function ElderPracticeView({
   const showToast = useCallback((text: string, kind: 'ok' | 'warn') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ text, kind });
-    toastTimerRef.current = setTimeout(() => setToast(null), 1250);
+    toastTimerRef.current = setTimeout(() => setToast(null), 1300);
   }, []);
 
   const speakCurrentStep = useCallback(() => {
@@ -144,42 +156,48 @@ export function ElderPracticeView({
     });
   }, [currentStep, state.currentStepIndex, slowVoice]);
 
-  // Auto-speak whenever entering a new step in practicing or demo mode
   useEffect(() => {
     if (state.phase === 'practicing' || state.phase === 'demo') {
       speakCurrentStep();
     }
   }, [state.phase, state.currentStepIndex, speakCurrentStep]);
 
-  // Demo auto-progression timer
+  // Choreographed Gliding Finger Demo Sequence
   useEffect(() => {
-    if (demoTimerRef.current) {
-      clearTimeout(demoTimerRef.current);
-      demoTimerRef.current = null;
-    }
+    clearDemoTimers();
     if (state.phase !== 'demo') return;
-    demoTimerRef.current = setTimeout(() => {
-      dispatch({ type: 'DEMO_ADVANCE' });
-    }, 3000);
-    return () => {
-      if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
-    };
-  }, [state.phase, state.currentStepIndex]);
 
-  // Celebration audio on completion
+    setDemoStage('entering');
+    const t1 = setTimeout(() => setDemoStage('gliding'), 260);
+    const t2 = setTimeout(() => {
+      setDemoStage('pressing');
+      playSuccessChime();
+    }, 1500);
+    const t3 = setTimeout(() => {
+      dispatch({ type: 'DEMO_ADVANCE' });
+    }, 2900);
+
+    demoTimersRef.current = [t1, t2, t3];
+    return clearDemoTimers;
+  }, [state.phase, state.currentStepIndex, clearDemoTimers]);
+
   useEffect(() => {
     if (state.phase === 'completed') {
       playVictoryFanfare();
       const timer = setTimeout(() => {
-        speakChineseText('太棒了，全学会啦！', { rate: 0.88 });
+        speakChineseText(
+          state.mode === 'blind'
+            ? '太厉害了，不看红圈全都点对了，您彻底学会啦！'
+            : '太棒了，第一遍学会啦！再关掉红圈试一遍吧！',
+          { rate: 0.86 },
+        );
       }, 360);
       return () => clearTimeout(timer);
     }
-  }, [state.phase]);
+  }, [state.phase, state.mode]);
 
-  // Compute exact rendered image rect inside stage with 10px breathing margin
   const renderedRect = useMemo(() => {
-    const pad = 10;
+    const pad = 14;
     const innerContainer = {
       width: Math.max(0, containerSize.width - pad * 2),
       height: Math.max(0, containerSize.height - pad * 2),
@@ -193,14 +211,15 @@ export function ElderPracticeView({
     };
   }, [containerSize, naturalImageSize]);
 
-  const screenCircle = useMemo(() => {
+  const screenTarget = useMemo(() => {
     if (!currentStep || renderedRect.width <= 0) return null;
     return targetToScreenCircle(currentStep.target, renderedRect);
   }, [currentStep, renderedRect]);
 
-  const handleStartPractice = () => {
+  const handleStartPractice = (mode: PracticeMode = 'guided') => {
     unlockAudioOnGesture();
-    dispatch({ type: 'START_PRACTICE', now: Date.now() });
+    clearDemoTimers();
+    dispatch({ type: 'START_PRACTICE', now: Date.now(), mode });
   };
 
   const handleStartDemo = () => {
@@ -208,9 +227,9 @@ export function ElderPracticeView({
     dispatch({ type: 'START_DEMO' });
   };
 
-  const handleRestart = () => {
+  const handleRestart = (mode?: PracticeMode) => {
     unlockAudioOnGesture();
-    dispatch({ type: 'RESTART', now: Date.now() });
+    dispatch({ type: 'RESTART', now: Date.now(), mode });
   };
 
   const handleStageTap = (e: PointerEvent<HTMLDivElement>) => {
@@ -225,40 +244,51 @@ export function ElderPracticeView({
 
     if (result.hit) {
       playSuccessChime();
-      showToast('对啦！真棒 ✓', 'ok');
+      showToast(
+        state.mode === 'blind' && state.stepWrongCount === 0
+          ? '记真牢！盲练一次过 ✓'
+          : '对啦！真棒 ✓',
+        'ok',
+      );
       dispatch({ type: 'TAP_HIT', now: Date.now() });
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(() => {
         dispatch({ type: 'ADVANCE_STEP', now: Date.now() });
-      }, 850);
+      }, 820);
     } else {
       playGentleMissTone();
       const nextWrongCount = state.stepWrongCount + 1;
       setMissRipple({ point: tapPoint, key: Date.now() });
-      showToast(
-        nextWrongCount >= 3 ? '看小手指这里，点红圈！' : '点亮着的红圈里面哦',
-        'warn',
-      );
+
+      if (state.mode === 'blind' && nextWrongCount === 1) {
+        showToast('再想想，刚才那个按钮在哪儿？', 'warn');
+      } else if (state.mode === 'blind' && nextWrongCount === 2) {
+        showToast('没关系，已为您亮出红框提示！', 'warn');
+      } else if (nextWrongCount >= 3) {
+        showToast('看小手指这里，点亮着的框！', 'warn');
+      } else {
+        showToast('点亮着的红框里面哦', 'warn');
+      }
+
       dispatch({ type: 'TAP_MISS', point: tapPoint });
-      // Replay step voice to guide elder immediately
       speakCurrentStep();
     }
   };
 
   /* -------------------------------------------------------------------------
-   * 1. Intro Screen (Unlocks WeChat / iOS Safari Audio via giant Start CTA)
+   * 1. Intro Gate Screen (Audio Unlock + 2-Stage Mode Selector)
    * ----------------------------------------------------------------------- */
   if (state.phase === 'intro') {
     return (
-      <div className="flex min-h-[100dvh] flex-col bg-[#FAF6F0] text-[#1C1917]">
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6">
+      <div className="flex min-h-[100dvh] flex-col bg-[#FBF8F3] text-[#1E1B18]">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
           <button
             type="button"
             onClick={() => {
               stopAllVoice();
               onExit();
             }}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-[#E2D8C8] bg-white px-4 text-base font-bold text-[#1C1917] shadow-xs transition hover:bg-[#F5EFE6]"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-[#E5DDD0] bg-white px-4 text-base font-bold text-[#1E1B18] shadow-xs transition hover:bg-[#F5EFE6]"
           >
             <ArrowLeft className="h-5 w-5" />
             返回首页
@@ -268,7 +298,7 @@ export function ElderPracticeView({
             <button
               type="button"
               onClick={onOpenPrint}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-[#E2D8C8] bg-white px-4 text-base font-bold text-[#44403C] transition hover:bg-[#F5EFE6]"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-[#E5DDD0] bg-white px-4 text-base font-bold text-[#44403C] transition hover:bg-[#F5EFE6]"
             >
               <Printer className="h-5 w-5" />
               打印 A4 折页
@@ -277,27 +307,27 @@ export function ElderPracticeView({
         </div>
 
         <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#FEE2E2] px-4 py-2 text-base font-extrabold text-[#B91C1C]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#F3D2C8] bg-[#FFF2EE] px-4 py-2 text-base font-extrabold text-[#BC3824]">
             <Sparkles className="h-5 w-5" />
-            长辈交互演练 · 共 {tutorial.steps.length} 步
+            长辈模拟演练 · 共 {tutorial.steps.length} 步
           </div>
 
-          <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-[#1C1917] sm:text-5xl">
+          <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-[#1E1B18] sm:text-5xl">
             {tutorial.title}
           </h1>
 
-          <p className="mt-3.5 text-lg font-medium leading-relaxed text-[#57534E] sm:text-xl">
-            {tutorial.subtitle || '跟着红圈一步步点，练两遍就记住啦！'}
+          <p className="mt-3.5 text-lg font-medium leading-relaxed text-[#5C564F] sm:text-xl">
+            {tutorial.subtitle || '第 1 遍跟着红圈点，第 2 遍自己试，练完就记住！'}
           </p>
 
-          {/* Clean Responsive Step Strip (no horizontal overflow or clipping) */}
+          {/* Clean 2x2 Step Roadmap */}
           <div className="mt-6 grid w-full grid-cols-2 gap-2.5">
             {tutorial.steps.slice(0, 6).map((s, idx) => (
               <div
                 key={s.id}
-                className="flex items-center gap-2 rounded-2xl border border-[#E8DFD3] bg-white px-3 py-2.5 text-left text-sm font-bold text-[#44403C] shadow-xs"
+                className="flex items-center gap-2 rounded-2xl border border-[#E7DFD4] bg-white px-3.5 py-3 text-left text-sm font-bold text-[#332E2A] shadow-xs"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E0533C] text-xs font-black text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D94832] text-xs font-black text-white">
                   {idx + 1}
                 </span>
                 <span className="truncate">{s.text}</span>
@@ -305,25 +335,36 @@ export function ElderPracticeView({
             ))}
           </div>
 
-          {/* Primary Gesture-Unlock Start Button */}
-          <div className="mt-8 w-full space-y-3.5">
+          {/* Primary Gesture-Unlock CTAs */}
+          <div className="mt-8 w-full space-y-3">
             <button
               type="button"
-              onClick={handleStartPractice}
-              className="flex min-h-[72px] w-full items-center justify-center gap-3 rounded-3xl bg-[#E0533C] px-6 py-4 text-2xl font-black text-white shadow-xl shadow-[#E0533C]/30 transition hover:bg-[#C8422C] active:scale-[0.98]"
+              onClick={() => handleStartPractice('guided')}
+              className="flex min-h-[72px] w-full items-center justify-center gap-3 rounded-3xl bg-[#D94832] px-6 py-4 text-2xl font-black text-white shadow-xl shadow-[#D94832]/28 transition hover:bg-[#BC3824] active:scale-[0.98]"
             >
               <Play className="h-7 w-7 fill-current" />
               开始学习（带声音）
             </button>
 
-            <button
-              type="button"
-              onClick={handleStartDemo}
-              className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-3xl border-2 border-[#D6CCC2] bg-white px-6 py-3 text-xl font-extrabold text-[#1C1917] transition hover:bg-[#F5EFE6] active:scale-[0.99]"
-            >
-              <Eye className="h-6 w-6 text-[#E0533C]" />
-              先看一遍怎么点（自动演示）
-            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={handleStartDemo}
+                className="flex min-h-[58px] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-[#DDD4C6] bg-white px-3 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#F5EFE6] sm:text-lg"
+              >
+                <Eye className="h-5 w-5 shrink-0 text-[#D94832]" />
+                先看演示
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleStartPractice('blind')}
+                className="flex min-h-[58px] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-[#DDD4C6] bg-white px-3 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#F5EFE6] sm:text-lg"
+              >
+                <Flame className="h-5 w-5 shrink-0 text-amber-600" />
+                盲练考核
+              </button>
+            </div>
           </div>
 
           <div className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#ECFDF5] px-4 py-2.5 text-base font-bold text-[#15803D]">
@@ -336,28 +377,45 @@ export function ElderPracticeView({
   }
 
   /* -------------------------------------------------------------------------
-   * 2. Completion Celebration Screen
+   * 2. Completion Screen with 2-Stage Mastery Challenge
    * ----------------------------------------------------------------------- */
   if (state.phase === 'completed') {
     const durationSec = getDurationSeconds(state);
+    const isBlindMastery = state.mode === 'blind';
+
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF6F0] px-5 py-8 text-center text-[#1C1917]">
-        <div className="w-full max-w-lg rounded-[32px] border border-[#E8DFD3] bg-white p-7 shadow-xl sm:p-9">
-          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <CheckCircle2 className="h-14 w-14" />
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FBF8F3] px-5 py-8 text-center text-[#1E1B18]">
+        <div className="w-full max-w-lg rounded-[32px] border border-[#E7DFD4] bg-white p-7 shadow-xl sm:p-9">
+          <div
+            className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full ${
+              isBlindMastery
+                ? 'bg-amber-100 text-amber-600'
+                : 'bg-emerald-100 text-emerald-600'
+            }`}
+          >
+            {isBlindMastery ? (
+              <Award className="h-14 w-14" />
+            ) : (
+              <CheckCircle2 className="h-14 w-14" />
+            )}
           </div>
 
-          <h1 className="mt-5 text-4xl font-black text-[#1C1917]">
-            学会啦！您真棒！
+          <div className="mt-4 inline-block rounded-full bg-[#FAF6F0] px-3.5 py-1 text-sm font-extrabold text-[#5C564F]">
+            {isBlindMastery ? '🏆 第 2 遍 · 盲练巩固通关' : '✨ 第 1 遍 · 红圈带练完成'}
+          </div>
+
+          <h1 className="mt-3 text-4xl font-black text-[#1E1B18]">
+            {isBlindMastery ? '彻底学会啦！' : '学会啦！您真棒！'}
           </h1>
-          <p className="mt-3 text-xl font-medium text-[#57534E]">
-            「{tutorial.title}」全部 {state.totalSteps} 步都顺利完成啦！
+          <p className="mt-2.5 text-xl font-medium text-[#5C564F]">
+            {isBlindMastery
+              ? `不看红圈也能独立点完「${tutorial.title}」，真手机上放心用吧！`
+              : `「${tutorial.title}」全部 ${state.totalSteps} 步都顺利完成啦！`}
           </p>
 
-          {/* Encouraging Stats */}
           <div className="mt-6 grid grid-cols-3 gap-3">
-            <div className="rounded-2xl bg-[#FAF6F0] p-3.5">
-              <div className="text-2xl font-black text-[#E0533C]">
+            <div className="rounded-2xl bg-[#FBF8F3] p-3.5">
+              <div className="text-2xl font-black text-[#D94832]">
                 {state.totalSteps} 步
               </div>
               <div className="mt-0.5 text-sm font-bold text-[#78716C]">全部练完</div>
@@ -377,58 +435,92 @@ export function ElderPracticeView({
           </div>
 
           <div className="mt-7 space-y-3">
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="flex min-h-[64px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#E0533C] px-6 text-2xl font-black text-white shadow-lg shadow-[#E0533C]/25 transition hover:bg-[#C8422C] active:scale-[0.98]"
-            >
-              <RotateCcw className="h-6 w-6" />
-              再练一遍（巩固记忆）
-            </button>
-
-            {onOpenPrint && (
+            {!isBlindMastery ? (
+              <>
+                <button
+                  type="button"
+                  data-testid="blind-challenge-btn"
+                  onClick={() => handleRestart('blind')}
+                  className="flex min-h-[66px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#D94832] px-6 text-2xl font-black text-white shadow-lg shadow-[#D94832]/25 transition hover:bg-[#BC3824] active:scale-[0.98]"
+                >
+                  <Flame className="h-6 w-6" />
+                  关掉红圈，盲练一遍巩固！
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRestart('guided')}
+                  className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#E2D8C8] bg-[#FBF8F3] px-5 text-xl font-extrabold text-[#1E1B18] transition hover:bg-[#F3ECE2]"
+                >
+                  <RotateCcw className="h-5 w-5" />
+                  再跟着红圈练一遍
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={onOpenPrint}
-                className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#E2D8C8] bg-[#FAF6F0] px-5 text-xl font-extrabold text-[#1C1917] transition hover:bg-[#F3ECE2]"
+                onClick={() => handleRestart('blind')}
+                className="flex min-h-[64px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#D94832] px-6 text-2xl font-black text-white shadow-lg shadow-[#D94832]/25 transition hover:bg-[#BC3824]"
               >
-                <Printer className="h-5 w-5" />
-                打印 A4 纸质备忘折页
+                <RotateCcw className="h-6 w-6" />
+                再盲练一遍（更熟练）
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => {
-                stopAllVoice();
-                onExit();
-              }}
-              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#E2D8C8] bg-white px-5 text-xl font-extrabold text-[#44403C] transition hover:bg-[#FAF6F0]"
-            >
-              <Home className="h-5 w-5" />
-              返回首页换个教程
-            </button>
+            <div className="grid grid-cols-2 gap-3">
+              {onOpenPrint && (
+                <button
+                  type="button"
+                  onClick={onOpenPrint}
+                  className="flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-lg font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+                >
+                  <Printer className="h-5 w-5" />
+                  A4 折页
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  stopAllVoice();
+                  onExit();
+                }}
+                className={`flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-lg font-extrabold text-[#44403C] transition hover:bg-[#FBF8F3] ${
+                  onOpenPrint ? '' : 'col-span-2'
+                }`}
+              >
+                <Home className="h-5 w-5" />
+                返回首页
+              </button>
+            </div>
           </div>
-
-          <p className="mt-5 text-base font-medium text-[#78716C]">
-            回到真手机上，按刚才点过的位置操作就行！
-          </p>
         </div>
       </div>
     );
   }
 
   /* -------------------------------------------------------------------------
-   * 3. Fullscreen Single-Step Practice & Auto-Demo Screen
+   * 3. Fullscreen Single-Step Practice & Gliding Auto-Demo Screen
    * ----------------------------------------------------------------------- */
   const isDemo = state.phase === 'demo';
   const isStepSuccess = state.phase === 'step_success';
-  const fingerAbove = currentStep ? currentStep.target.y > 0.78 : false;
+  const isBlind = state.mode === 'blind';
+  const showTargetGuide = state.guideRevealed || isDemo || isStepSuccess;
+  const fingerAbove = currentStep ? currentStep.target.y > 0.74 : false;
+  const isRectTarget = screenTarget?.shape === 'rect';
+
+  // Compute demo gliding finger position (starts near bottom center, glides smoothly to target)
+  const demoFingerPos = screenTarget
+    ? demoStage === 'entering'
+      ? {
+          x: renderedRect.x + renderedRect.width * 0.5,
+          y: renderedRect.y + renderedRect.height * 0.85,
+        }
+      : { x: screenTarget.cx, y: screenTarget.cy }
+    : null;
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#151311] text-white select-none">
-      {/* Top Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 bg-[#1F1C19] px-3 py-2.5 sm:px-5">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#1D1A17] text-white select-none">
+      {/* High-Contrast Top Bar */}
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#25211D] px-3 py-2.5 sm:px-5">
         <button
           type="button"
           onClick={() => {
@@ -442,8 +534,15 @@ export function ElderPracticeView({
         </button>
 
         <div className="flex flex-col items-center">
-          <div className="text-lg font-black tracking-wide text-[#FDE68A] sm:text-xl">
-            {getProgressLabel(state)}
+          <div className="flex items-center gap-2">
+            {isBlind && (
+              <span className="rounded-md bg-amber-400/20 px-2 py-0.5 text-xs font-black text-amber-300">
+                盲练巩固
+              </span>
+            )}
+            <span className="text-lg font-black tracking-wide text-[#FDE68A] sm:text-xl">
+              {getProgressLabel(state)}
+            </span>
           </div>
           <div className="mt-1 flex items-center gap-1.5">
             {tutorial.steps.map((s, idx) => (
@@ -461,13 +560,28 @@ export function ElderPracticeView({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          {!isBlind && (
+            <button
+              type="button"
+              onClick={() => setSpotlightOn((v) => !v)}
+              title="切换聚光灯聚焦"
+              className={`hidden min-h-[48px] items-center gap-1 rounded-xl px-3 text-sm font-bold transition sm:inline-flex ${
+                spotlightOn
+                  ? 'bg-white/15 text-amber-200'
+                  : 'bg-white/8 text-white/70 hover:bg-white/15'
+              }`}
+            >
+              {spotlightOn ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+              聚光
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setXlFont((v) => !v)}
             className={`inline-flex min-h-[48px] items-center gap-1 rounded-xl px-3 text-base font-bold transition ${
               xlFont
-                ? 'bg-[#E0533C] text-white'
+                ? 'bg-[#D94832] text-white'
                 : 'bg-white/10 text-white hover:bg-white/20'
             }`}
             aria-label="切换特大字"
@@ -482,59 +596,110 @@ export function ElderPracticeView({
       {isDemo && (
         <div className="flex shrink-0 items-center justify-between gap-2 bg-amber-300 px-4 py-2 text-[#451A03]">
           <span className="text-base font-extrabold sm:text-lg">
-            👀 正在演示每一步点哪里…
+            自动演示中：看小手点哪里，看完就能自己试！
           </span>
           <button
             type="button"
-            onClick={handleStartPractice}
-            className="min-h-[40px] rounded-xl bg-[#1C1917] px-4 text-sm font-extrabold text-white"
+            onClick={() => handleStartPractice('guided')}
+            className="min-h-[40px] shrink-0 rounded-xl bg-[#1E1B18] px-4 text-sm font-extrabold text-white"
           >
             我自己来点
           </button>
         </div>
       )}
 
-      {/* Center Interactive Screenshot Stage */}
+      {/* Center Interactive Smartphone Stage */}
       <div
         ref={stageRef}
         onPointerDown={handleStageTap}
         className="relative flex-1 cursor-pointer overflow-hidden touch-manipulation"
         data-testid="elder-practice-stage"
       >
-        {/* Toast Feedback */}
+        {/* High-Contrast Floating Feedback Pill */}
         {toast && (
           <div
-            className={`pointer-events-none absolute top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full px-6 py-2.5 text-xl font-black text-white shadow-xl ${
-              toast.kind === 'ok' ? 'bg-emerald-600' : 'bg-orange-600'
+            className={`pointer-events-none absolute top-3 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white/80 px-6 py-2 text-xl font-black text-white shadow-2xl ${
+              toast.kind === 'ok' ? 'bg-emerald-600' : 'bg-[#EA580C]'
             }`}
           >
             {toast.text}
           </div>
         )}
 
-        {/* Exact-aligned Screenshot */}
+        {/* Realistic Sleek Phone Frame + Screen */}
         {currentStep && renderedRect.width > 0 && (
-          <img
-            src={currentStep.imageDataUrl}
-            alt={`第 ${state.currentStepIndex + 1} 步操作画面`}
-            onLoad={(e) => {
-              const img = e.currentTarget;
-              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                setNaturalImageSize({
-                  width: img.naturalWidth,
-                  height: img.naturalHeight,
-                });
-              }
-            }}
-            draggable={false}
+          <div
+            key={`screen-${state.currentStepIndex}`}
             style={{
               left: `${renderedRect.x}px`,
               top: `${renderedRect.y}px`,
               width: `${renderedRect.width}px`,
               height: `${renderedRect.height}px`,
             }}
-            className="pointer-events-none absolute rounded-2xl shadow-2xl"
-          />
+            className="tg-step-enter pointer-events-none absolute overflow-hidden rounded-[26px] ring-[5px] ring-[#332E29] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+          >
+            <img
+              src={currentStep.imageDataUrl}
+              alt={`第 ${state.currentStepIndex + 1} 步操作画面`}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                  setNaturalImageSize({
+                    width: img.naturalWidth,
+                    height: img.naturalHeight,
+                  });
+                }
+              }}
+              draggable={false}
+              className="h-full w-full object-fill"
+            />
+
+            {/* SVG Cutout Spotlight Mask: softly dims background while keeping target button 100% crystal bright! */}
+            {screenTarget && showTargetGuide && spotlightOn && !isStepSuccess && (
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox={`0 0 ${renderedRect.width} ${renderedRect.height}`}
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <mask id={`spot-mask-${state.currentStepIndex}`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={renderedRect.width}
+                      height={renderedRect.height}
+                      fill="white"
+                    />
+                    {isRectTarget ? (
+                      <rect
+                        x={screenTarget.cx - renderedRect.x - screenTarget.widthPx / 2 - 4}
+                        y={screenTarget.cy - renderedRect.y - screenTarget.heightPx / 2 - 4}
+                        width={screenTarget.widthPx + 8}
+                        height={screenTarget.heightPx + 8}
+                        rx="18"
+                        fill="black"
+                      />
+                    ) : (
+                      <circle
+                        cx={screenTarget.cx - renderedRect.x}
+                        cy={screenTarget.cy - renderedRect.y}
+                        r={Math.max(26, screenTarget.radiusPx) + 4}
+                        fill="black"
+                      />
+                    )}
+                  </mask>
+                </defs>
+                <rect
+                  x="0"
+                  y="0"
+                  width={renderedRect.width}
+                  height={renderedRect.height}
+                  fill="rgba(16, 14, 12, 0.42)"
+                  mask={`url(#spot-mask-${state.currentStepIndex})`}
+                />
+              </svg>
+            )}
+          </div>
         )}
 
         {/* Wrong-tap Ripple Indicator */}
@@ -545,65 +710,103 @@ export function ElderPracticeView({
               left: `${missRipple.point.x}px`,
               top: `${missRipple.point.y}px`,
             }}
-            className="tg-miss-ripple pointer-events-none absolute z-10 h-12 w-12 rounded-full border-4 border-amber-300"
+            className="tg-miss-ripple pointer-events-none absolute z-20 h-12 w-12 rounded-full border-4 border-amber-300"
           />
         )}
 
-        {/* Breathing Red Target Circle */}
-        {screenCircle && (
+        {/* Hollow Unobstructed Target Highlight (Circle or Rounded Rect — NEVER covers button text!) */}
+        {screenTarget && showTargetGuide && (
           <div
             key={`ring-${state.currentStepIndex}-${state.feedbackNonce}`}
             data-testid="target-red-circle"
             style={{
-              left: `${screenCircle.cx}px`,
-              top: `${screenCircle.cy}px`,
-              width: `${Math.max(48, screenCircle.radiusPx * 2)}px`,
-              height: `${Math.max(48, screenCircle.radiusPx * 2)}px`,
+              left: `${screenTarget.cx}px`,
+              top: `${screenTarget.cy}px`,
+              width: `${Math.max(54, screenTarget.widthPx)}px`,
+              height: `${Math.max(50, screenTarget.heightPx)}px`,
+              borderRadius: isRectTarget ? '18px' : '9999px',
             }}
-            className={`tg-ring-base pointer-events-none absolute z-20 flex items-center justify-center rounded-full border-[5px] ${
+            className={`tg-ring-base pointer-events-none absolute z-20 border-[4.5px] ${
               isStepSuccess
-                ? 'tg-ring-success border-emerald-500 bg-emerald-500/30'
+                ? 'tg-ring-success border-emerald-400 bg-emerald-500/15 ring-4 ring-white shadow-xl'
                 : state.feedbackNonce > 0 && state.stepWrongCount > 0
-                  ? 'tg-ring-alert border-[#EF4444] bg-[#EF4444]/30'
-                  : 'tg-ring-breathe border-[#EF4444] bg-[#EF4444]/18'
+                  ? 'tg-ring-alert border-[#EF4444] bg-transparent'
+                  : 'tg-ring-breathe border-[#EF4444] bg-transparent'
             }`}
           >
-            {isStepSuccess ? (
-              <span className="text-3xl font-black text-white drop-shadow">✓</span>
-            ) : (
-              <span className="h-3.5 w-3.5 rounded-full bg-[#EF4444] ring-4 ring-white/85" />
+            {/* High-contrast Corner Success Badge (never blends into green cards!) */}
+            {isStepSuccess && (
+              <div className="absolute -top-4 -right-4 flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-white bg-emerald-600 text-white shadow-lg">
+                <Check className="h-6 w-6 stroke-[3.2]" />
+              </div>
             )}
           </div>
         )}
 
-        {/* Escalated Pointing Finger Arrow (after 3 wrong taps OR in Auto-Demo) */}
-        {screenCircle && (state.showFingerHint || isDemo) && !isStepSuccess && (
+        {/* Gliding Animated Virtual Fingertip (Auto-Demo Mode) */}
+        {isDemo && demoFingerPos && (
+          <>
+            {demoStage === 'pressing' && (
+              <div
+                style={{
+                  left: `${demoFingerPos.x}px`,
+                  top: `${demoFingerPos.y}px`,
+                }}
+                className="tg-demo-tap-ring pointer-events-none absolute z-30 h-16 w-16 rounded-full border-4 border-amber-300 bg-amber-300/25"
+              />
+            )}
+            <div
+              style={{
+                left: `${demoFingerPos.x}px`,
+                top: `${demoFingerPos.y}px`,
+                transform: `translate(-24%, -10%) scale(${demoStage === 'pressing' ? 0.88 : 1})`,
+              }}
+              className="pointer-events-none absolute z-30 transition-all duration-1000 ease-out"
+            >
+              <svg
+                width="60"
+                height="68"
+                viewBox="0 0 60 68"
+                className="drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+              >
+                <path
+                  d="M22 8 C22 4 28 4 28 8 L28 28 L33 25 C36 23 40 25 40 29 L40 31 L45 29 C48 28 51 30 51 34 L51 45 C51 56 43 63 32 63 C22 63 16 57 12 48 L7 38 C5 34 8 30 12 32 L18 35 L18 14 C18 9 22 8 22 8 Z"
+                  fill="#FFF7ED"
+                  stroke="#1E1B18"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                <circle cx="23" cy="11" r="6" fill="#EF4444" fillOpacity="0.35" />
+              </svg>
+            </div>
+          </>
+        )}
+
+        {/* Escalated Pointing Finger Arrow (after 3 wrong taps) */}
+        {screenTarget && state.showFingerHint && !isStepSuccess && !isDemo && (
           <div
             data-testid="finger-hint-arrow"
             style={{
-              left: `${screenCircle.cx}px`,
+              left: `${screenTarget.cx}px`,
               top: fingerAbove
-                ? `${Math.max(24, screenCircle.cy - Math.max(30, screenCircle.radiusPx) - 48)}px`
-                : `${screenCircle.cy + Math.max(30, screenCircle.radiusPx) + 6}px`,
+                ? `${Math.max(20, screenTarget.cy - screenTarget.heightPx / 2 - 54)}px`
+                : `${screenTarget.cy + screenTarget.heightPx / 2 + 10}px`,
             }}
-            className={`pointer-events-none absolute z-30 flex items-center gap-1 whitespace-nowrap drop-shadow-lg ${
+            className={`pointer-events-none absolute z-30 flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-[#DC2626] px-4 py-1.5 text-lg font-black text-white shadow-xl ${
               fingerAbove ? 'tg-finger-down' : 'tg-finger-up'
             }`}
           >
-            <span className="text-4xl">{fingerAbove ? '👇' : '👆'}</span>
-            <span className="rounded-full bg-[#DC2626] px-3.5 py-1 text-lg font-black text-white shadow">
-              点这里
-            </span>
+            <span>{fingerAbove ? '↓' : '↑'}</span>
+            <span>点这里</span>
           </div>
         )}
       </div>
 
-      {/* Bottom High-Contrast Giant Prompt Card */}
+      {/* Bottom High-Contrast Giant Elder Prompt Bar */}
       {currentStep && (
-        <section className="shrink-0 border-t-4 border-[#E8DFD3] bg-[#FFFDF9] px-4 py-3.5 text-[#1C1917] sm:px-6 sm:py-4">
+        <section className="shrink-0 border-t-4 border-[#E7DFD4] bg-[#FFFDF9] px-4 py-3.5 text-[#1E1B18] sm:px-6 sm:py-4">
           <div className="mx-auto max-w-2xl">
             <div className="flex items-center gap-3.5">
-              {/* Giant Speaker Button (>= 64px) */}
               <button
                 type="button"
                 onClick={() => {
@@ -613,7 +816,7 @@ export function ElderPracticeView({
                 aria-label="再听一遍语音提示"
                 className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl font-extrabold transition active:scale-95 ${
                   isSpeaking
-                    ? 'bg-[#E0533C] text-white shadow-md'
+                    ? 'bg-[#D94832] text-white shadow-md'
                     : 'bg-[#FEE2E2] text-[#B91C1C] hover:bg-[#FECACA]'
                 }`}
               >
@@ -623,11 +826,10 @@ export function ElderPracticeView({
                 </span>
               </button>
 
-              {/* Giant Elder Prompt Text (>= 28px) */}
               <div className="min-w-0 flex-1">
                 <p
                   data-testid="elder-step-prompt"
-                  className={`font-black leading-snug text-[#1C1917] ${
+                  className={`font-black leading-snug text-[#1E1B18] ${
                     xlFont ? 'text-[34px]' : 'text-[28px]'
                   }`}
                 >
@@ -636,14 +838,13 @@ export function ElderPracticeView({
               </div>
             </div>
 
-            {/* Subtle Helper Bar */}
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-[#78716C]">
               <div className="flex items-center gap-2">
                 {!currentStep.audioDataUrl && (
                   <button
                     type="button"
                     onClick={() => setSlowVoice((v) => !v)}
-                    className="rounded-lg bg-[#F3ECE2] px-2.5 py-1 text-xs font-extrabold text-[#44403C] hover:bg-[#E8DFD3]"
+                    className="rounded-lg bg-[#F3ECE2] px-2.5 py-1 text-xs font-extrabold text-[#44403C] hover:bg-[#E7DFD4]"
                   >
                     语速：{slowVoice ? '慢速（推荐）' : '正常'}
                   </button>
@@ -661,7 +862,9 @@ export function ElderPracticeView({
 
               <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
                 <ShieldCheck className="h-4 w-4" />
-                模拟演练 · 点错不扣费
+                {isBlind
+                  ? '盲练考核中 · 错 2 次自动亮提示'
+                  : '模拟演练 · 点错不扣费'}
               </span>
             </div>
           </div>

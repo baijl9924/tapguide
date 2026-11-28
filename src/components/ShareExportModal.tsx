@@ -4,8 +4,10 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   FileCode2,
   FileJson,
+  MessageCircle,
   Play,
   Printer,
   Share2,
@@ -37,7 +39,8 @@ export function ShareExportModal({
   onOpenPrint,
 }: ShareExportModalProps) {
   const [tab, setTab] = useState<ExportTab>('play');
-  const [copied, setCopied] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedWechat, setCopiedWechat] = useState(false);
   const [downloadedHtml, setDownloadedHtml] = useState(false);
   const [downloadedJson, setDownloadedJson] = useState(false);
   const [qrSvg, setQrSvg] = useState<string>('');
@@ -45,23 +48,29 @@ export function ShareExportModal({
   const shareUrl = (() => {
     if (typeof window === 'undefined') return '';
     const base = `${window.location.origin}${window.location.pathname}`;
-    if (tutorial.isTemplate) {
-      return `${base}?play=${encodeURIComponent(tutorial.id)}`;
-    }
-    return base;
+    return tutorial.isTemplate
+      ? `${base}?play=${encodeURIComponent(tutorial.id)}`
+      : base;
   })();
+
+  const wechatScript = tutorial.isTemplate
+    ? `爸/妈，我给您找了一份《${tutorial.title}》的手把手模拟练习，不用怕点错扣钱！点这个链接进去照着红框点两遍就会啦：\n${shareUrl}`
+    : `爸/妈，我刚给您做了一份《${tutorial.title}》的专属练习卡片！把刚发您的离线文件点右上角「用浏览器打开」，就能跟着红框和我的语音练两遍，点错也不扣钱~`;
 
   const estimatedKB = estimatePayloadSizeKB(tutorial);
   const voiceCount = tutorial.steps.filter((s) => Boolean(s.audioDataUrl)).length;
 
   useEffect(() => {
     let active = true;
-    if (!shareUrl) return;
+    if (!tutorial.isTemplate || !shareUrl) {
+      setQrSvg('');
+      return;
+    }
     QRCode.toString(shareUrl, {
       type: 'svg',
-      width: 176,
-      margin: 1,
-      color: { dark: '#1C1917', light: '#FFFFFF' },
+      width: 164,
+      margin: 2,
+      color: { dark: '#1E1B18', light: '#FFFFFF' },
     })
       .then((svg) => {
         if (active) setQrSvg(svg);
@@ -72,23 +81,20 @@ export function ShareExportModal({
     return () => {
       active = false;
     };
-  }, [shareUrl]);
+  }, [shareUrl, tutorial.isTemplate]);
 
-  const handleCopyUrl = async () => {
+  const copyText = async (text: string, onSuccess: () => void) => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(text);
+      onSuccess();
     } catch {
-      // Fallback select
-      const input = document.createElement('input');
-      input.value = shareUrl;
-      document.body.appendChild(input);
-      input.select();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
       document.execCommand('copy');
-      document.body.removeChild(input);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      document.body.removeChild(ta);
+      onSuccess();
     }
   };
 
@@ -101,6 +107,14 @@ export function ShareExportModal({
     );
     setDownloadedHtml(true);
     setTimeout(() => setDownloadedHtml(false), 2500);
+  };
+
+  const handlePreviewOfflineHtml = () => {
+    const html = generateOfflineHtml(tutorial);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   const handleDownloadJson = () => {
@@ -117,7 +131,7 @@ export function ShareExportModal({
   const tabs: { id: ExportTab; label: string; icon: typeof Share2 }[] = [
     { id: 'play', label: '长辈演练', icon: Smartphone },
     { id: 'html', label: '离线 HTML', icon: FileCode2 },
-    { id: 'print', label: 'A4 折页', icon: Printer },
+    { id: 'print', label: 'A4 与长图', icon: Printer },
     { id: 'json', label: '备份包', icon: FileJson },
   ];
 
@@ -128,16 +142,16 @@ export function ShareExportModal({
       aria-modal="true"
       aria-label="一键生成与交付中心"
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E8DFD3] bg-[#FAF6F0] shadow-2xl">
+      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E7DFD4] bg-[#FBF8F3] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E8DFD3] bg-white px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E7DFD4] bg-white px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E0533C]/12 text-[#E0533C]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#D94832]/12 text-[#D94832]">
               <Share2 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-[#1C1917]">
-                一键生成 · 三端交付给爸妈
+              <h2 className="text-lg font-extrabold text-[#1E1B18]">
+                一键交付给爸妈
               </h2>
               <p className="text-xs text-[#78716C]">
                 {tutorial.title} · 共 {tutorial.steps.length} 步
@@ -148,7 +162,7 @@ export function ShareExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#78716C] transition hover:bg-[#F3ECE2] hover:text-[#1C1917]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#78716C] transition hover:bg-[#F3ECE2] hover:text-[#1E1B18]"
             aria-label="关闭弹窗"
           >
             <X className="h-5 w-5" />
@@ -156,7 +170,7 @@ export function ShareExportModal({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 border-b border-[#E8DFD3] bg-[#F5EFE6] p-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 border-b border-[#E7DFD4] bg-[#F4EFE7] p-3 sm:grid-cols-4">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -165,14 +179,14 @@ export function ShareExportModal({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold transition ${
+                className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition ${
                   active
-                    ? 'bg-[#E0533C] text-white shadow-sm'
-                    : 'bg-white text-[#44403C] hover:bg-[#FFF9F2]'
+                    ? 'bg-[#D94832] text-white shadow-sm'
+                    : 'bg-white text-[#44403C] hover:bg-[#FFFBF6]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}
@@ -181,51 +195,62 @@ export function ShareExportModal({
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
           {tab === 'play' && (
-            <div className="space-y-5">
-              <div className="rounded-2xl border border-[#E8DFD3] bg-white p-5">
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-[#E7DFD4] bg-white p-5">
                 <div className="flex flex-col items-center gap-5 sm:flex-row">
-                  {qrSvg && (
-                    <div className="shrink-0 rounded-2xl border border-[#E8DFD3] bg-white p-3.5 shadow-xs">
+                  {tutorial.isTemplate && qrSvg && (
+                    <div className="flex shrink-0 flex-col items-center rounded-2xl border border-[#E7DFD4] bg-white p-4 shadow-xs">
                       <div
-                        className="h-40 w-40"
+                        className="h-[152px] w-[152px] [&>svg]:h-full [&>svg]:w-full"
                         dangerouslySetInnerHTML={{ __html: qrSvg }}
                       />
-                      <p className="mt-2 text-center text-xs font-bold text-[#78716C]">
-                        {tutorial.isTemplate ? '微信扫码直接演练' : '扫码打开手把手卡片'}
+                      <p className="mt-2.5 text-center text-xs font-bold text-[#5C564F]">
+                        微信扫码直接开练
                       </p>
                     </div>
                   )}
 
                   <div className="flex-1 space-y-3 text-center sm:text-left">
-                    <h3 className="text-lg font-extrabold text-[#1C1917]">
+                    <h3 className="text-lg font-extrabold text-[#1E1B18]">
                       {tutorial.isTemplate
-                        ? '内置模板已生成免登录直达链接'
-                        : '已保存到本机，随时交给爸妈直接练'}
+                        ? '已生成免登录直达链接与二维码'
+                        : '已安全保存到本机 · 三种方式交给爸妈'}
                     </h3>
-                    <p className="text-sm leading-relaxed text-[#57534E]">
+                    <p className="text-sm leading-relaxed text-[#5C564F]">
                       {tutorial.isTemplate
-                        ? '把下方链接发到微信给爸妈，点开就能全屏点红圈练习、带语音提醒，点错也不会扣费。'
-                        : '为保护手机号、余额等截图隐私，您上传的截图和方言录音仅安全保存在本地设备中。当面教可直接点下方按钮开始演练；远程发给爸妈推荐使用「单文件离线 HTML」或「可打印 A4 折页」。'}
+                        ? '把链接或二维码发给爸妈，点开即进入全屏模拟演练（支持红圈带练 + 关红圈盲练巩固）。'
+                        : '为保护手机截图中的隐私信息，截图与方言语音仅保存在本机浏览器中。当面教可直接点击开始演练；远程发送请切换到「离线 HTML」或「A4 与长图」导出发微信！'}
                     </p>
 
-                    <div className="flex flex-wrap gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2.5 pt-1">
                       <button
                         type="button"
                         onClick={() => {
                           onClose();
                           onStartPractice();
                         }}
-                        className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#E0533C] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#E0533C]/20 transition hover:bg-[#C8422C]"
+                        className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D94832] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#D94832]/20 transition hover:bg-[#BC3824]"
                       >
                         <Play className="h-5 w-5 fill-current" />
-                        立刻进入长辈演练页
+                        立刻进入长辈演练
                       </button>
+
+                      {!tutorial.isTemplate && (
+                        <button
+                          type="button"
+                          onClick={() => setTab('html')}
+                          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1E1B18] bg-white px-4 text-sm font-extrabold text-[#1E1B18] hover:bg-[#FBF8F3]"
+                        >
+                          <FileCode2 className="h-4 w-4" />
+                          去导出离线 HTML
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
 
                 {tutorial.isTemplate && (
-                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] p-2">
+                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E7DFD4] bg-[#FBF8F3] p-2">
                     <input
                       type="text"
                       readOnly
@@ -234,127 +259,161 @@ export function ShareExportModal({
                     />
                     <button
                       type="button"
-                      onClick={handleCopyUrl}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1C1917] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#44403C]"
+                      onClick={() =>
+                        void copyText(shareUrl, () => {
+                          setCopiedUrl(true);
+                          setTimeout(() => setCopiedUrl(false), 2000);
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E1B18] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#44403C]"
                     >
-                      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                      {copied ? '已复制' : '复制链接'}
+                      {copiedUrl ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedUrl ? '已复制' : '复制链接'}
                     </button>
                   </div>
                 )}
+              </div>
+
+              {/* 1-Click Warm WeChat Message Copy */}
+              <div className="rounded-2xl border border-[#E7DFD4] bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#1E1B18]">
+                    <MessageCircle className="h-4 w-4 text-emerald-600" />
+                    附赠发给爸妈的微信暖心话术
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void copyText(wechatScript, () => {
+                        setCopiedWechat(true);
+                        setTimeout(() => setCopiedWechat(false), 2000);
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100"
+                  >
+                    {copiedWechat ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedWechat ? '已复制话术' : '一键复制话术'}
+                  </button>
+                </div>
+                <p className="mt-2 rounded-xl bg-[#FBF8F3] p-3 text-xs leading-relaxed text-[#5C564F]">
+                  {wechatScript}
+                </p>
               </div>
             </div>
           )}
 
           {tab === 'html' && (
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-[#E8DFD3] bg-white p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-extrabold text-[#1C1917]">
-                      导出单文件离线交互演练 HTML
-                    </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[#57534E]">
-                      将全部 {tutorial.steps.length} 张截图
-                      {voiceCount > 0 ? ` + ${voiceCount} 段子女方言原声` : ''}
-                      、呼吸灯红圈与语音演练引擎打包为 <strong>1 个独立 .html 文件</strong>（约 {estimatedKB} KB），
-                      <strong>完全不需要联网</strong>也能打开交互点按练习！
-                    </p>
-                  </div>
-                  <div className="shrink-0 rounded-2xl bg-[#FEF3C7] px-3 py-2 text-center">
-                    <div className="text-lg font-black text-[#B45309]">{estimatedKB} KB</div>
-                    <div className="text-[11px] font-bold text-[#92400E]">单文件体积</div>
-                  </div>
+            <div className="rounded-2xl border border-[#E7DFD4] bg-white p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#1E1B18]">
+                    单文件离线交互 HTML（断网也能点着练）
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-[#5C564F]">
+                    内嵌全部 {tutorial.steps.length} 张截图
+                    {voiceCount > 0 ? ` + ${voiceCount} 段子女方言原声` : ''}
+                    、聚光灯红框演练与盲练考核引擎，打包为 <strong>1 个独立 .html 文件</strong>，零外部依赖！
+                  </p>
                 </div>
-
-                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
-                  <strong>💡 微信发送小贴士：</strong>
-                  微信内置文件预览可能拦截本地 HTML 脚本。把文件发给爸妈后，如果点开不能动，请教爸妈点右上角「···」→「用其他应用打开 / 浏览器打开」，即可顺畅全屏发声演练。
+                <div className="shrink-0 rounded-2xl bg-[#FEF3C7] px-3.5 py-2 text-center">
+                  <div className="text-lg font-black text-[#B45309]">{estimatedKB} KB</div>
+                  <div className="text-[11px] font-bold text-[#92400E]">单文件体积</div>
                 </div>
+              </div>
 
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
+                <strong>💡 微信发送提示：</strong>
+                发给爸妈后如在微信内置预览打不开脚本，请引导点右上角「···」→「在浏览器中打开」，即可全屏发声、离线畅练。
+              </div>
+
+              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
                   onClick={handleDownloadOfflineHtml}
-                  className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E0533C] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#E0533C]/20 transition hover:bg-[#C8422C]"
+                  className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D94832] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#D94832]/20 transition hover:bg-[#BC3824]"
                 >
                   {downloadedHtml ? (
                     <>
                       <Check className="h-5 w-5" />
-                      已开始下载离线演练文件！
+                      已下载离线演练文件！
                     </>
                   ) : (
                     <>
                       <Download className="h-5 w-5" />
-                      一键下载单文件离线 HTML
+                      下载单文件离线 HTML
                     </>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePreviewOfflineHtml}
+                  className="inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-sm font-extrabold text-[#1E1B18] hover:bg-[#FBF8F3]"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  新窗口试跑离线页
                 </button>
               </div>
             </div>
           )}
 
           {tab === 'print' && (
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-[#E8DFD3] bg-white p-5">
-                <h3 className="text-lg font-extrabold text-[#1C1917]">
-                  生成可打印 A4 大字折叠图解
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-[#57534E]">
-                  很多长辈对着手机来回切屏容易晕。一键排版成<strong>高对比度大字 A4 折页</strong>，带红圈序号标注、裁剪折叠虚线和“练过打勾框”——打出来折成卡片放手机壳后面，或贴在冰箱上随时看！
-                </p>
+            <div className="rounded-2xl border border-[#E7DFD4] bg-white p-5">
+              <h3 className="text-lg font-extrabold text-[#1E1B18]">
+                省墨 A4 口袋折页 & 微信大字长图 PNG
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#5C564F]">
+                纯白底省墨排版，不浪费家用打印机墨水。打印出来沿虚线对折可夹进手机壳或贴在冰箱上；也支持一键导出 1080px 高清 PNG 大字长图发微信群！
+              </p>
 
-                <ul className="mt-4 grid grid-cols-1 gap-2 text-sm text-[#44403C] sm:grid-cols-2">
-                  <li className="rounded-xl bg-[#FAF6F0] px-3 py-2.5 font-semibold">
-                    ✓ 支持四格折页 / 两格特大字
-                  </li>
-                  <li className="rounded-xl bg-[#FAF6F0] px-3 py-2.5 font-semibold">
-                    ✓ 红圈高亮保真，清晰不漏墨
-                  </li>
-                </ul>
+              <ul className="mt-4 grid grid-cols-1 gap-2 text-sm text-[#44403C] sm:grid-cols-2">
+                <li className="rounded-xl bg-[#FBF8F3] px-3 py-2.5 font-semibold">
+                  ✓ 四格口袋折页 / 两格特大字版
+                </li>
+                <li className="rounded-xl bg-[#FBF8F3] px-3 py-2.5 font-semibold">
+                  ✓ 一键导出高清 PNG 微信长图
+                </li>
+              </ul>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenPrint();
-                  }}
-                  className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1C1917] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#332E2A]"
-                >
-                  <Printer className="h-5 w-5" />
-                  打开 A4 折页打印预览
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenPrint();
+                }}
+                className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1E1B18] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#332E2A]"
+              >
+                <Printer className="h-5 w-5" />
+                打开 A4 折页与高清长图预览
+              </button>
             </div>
           )}
 
           {tab === 'json' && (
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-[#E8DFD3] bg-white p-5">
-                <h3 className="text-lg font-extrabold text-[#1C1917]">
-                  导出工程教程包（.tapguide.json）
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-[#57534E]">
-                  完整保存所有截图、红圈坐标、大白话提示和子女方言录音（Schema v1 版本）。可发给兄弟姐妹一起复用，或在爸妈手机打开本网站后点首页「导入教程包」立刻演练！
-                </p>
+            <div className="rounded-2xl border border-[#E7DFD4] bg-white p-5">
+              <h3 className="text-lg font-extrabold text-[#1E1B18]">
+                导出工程教程包（.tapguide.json）
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#5C564F]">
+                完整保存所有截图、红框坐标、大白话提示和子女方言原声（Schema v1）。发给家人后在首页点「导入教程包」即可恢复并直接演练！
+              </p>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadJson}
-                  className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#1C1917] bg-white px-5 py-3 text-base font-extrabold text-[#1C1917] transition hover:bg-[#FAF6F0]"
-                >
-                  {downloadedJson ? (
-                    <>
-                      <Check className="h-5 w-5 text-emerald-600" />
-                      已导出 .tapguide.json 教程包
-                    </>
-                  ) : (
-                    <>
-                      <FileJson className="h-5 w-5" />
-                      下载 .tapguide.json 教程包
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleDownloadJson}
+                className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#1E1B18] bg-white px-5 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+              >
+                {downloadedJson ? (
+                  <>
+                    <Check className="h-5 w-5 text-emerald-600" />
+                    已导出 .tapguide.json 教程包
+                  </>
+                ) : (
+                  <>
+                    <FileJson className="h-5 w-5" />
+                    下载 .tapguide.json 教程包
+                  </>
+                )}
+              </button>
             </div>
           )}
         </div>
