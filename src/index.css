@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --tg-bg: #faf6f0;
+    --tg-surface: #ffffff;
+    --tg-border: #e8dfd3;
+    --tg-ink: #1c1917;
+    --tg-muted: #57534e;
+    --tg-accent: #e0533c;
+    --tg-accent-dark: #c8422c;
+    --tg-red: #ef4444;
+    --tg-green: #16a34a;
+  }
+
+  body {
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    background-color: var(--tg-bg);
+    color: var(--tg-ink);
+  }
+}
+
+/* Breathing red target ring animation */
+@keyframes tg-breathe {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7), 0 0 18px rgba(239, 68, 68, 0.45);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.07);
+    box-shadow: 0 0 0 18px rgba(239, 68, 68, 0), 0 0 26px rgba(239, 68, 68, 0.6);
+  }
+}
+
+@keyframes tg-alert-swell {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  25% {
+    transform: translate(-50%, -50%) scale(1.26);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  75% {
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+}
+
+@keyframes tg-finger-bounce {
+  0%, 100% {
+    transform: translate(-50%, 12px);
+  }
+  50% {
+    transform: translate(-50%, 0px);
+  }
+}
+
+@keyframes tg-finger-bounce-down {
+  0%, 100% {
+    transform: translate(-50%, -12px);
+  }
+  50% {
+    transform: translate(-50%, 0px);
+  }
+}
+
+@keyframes tg-miss-ripple {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.1);
+  }
+}
+
+@keyframes tg-success-pop {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+.tg-ring-base {
+  transform: translate(-50%, -50%);
+}
+
+.tg-ring-breathe {
+  transform: translate(-50%, -50%);
+  animation: tg-breathe 1.55s ease-in-out infinite;
+}
+
+.tg-ring-alert {
+  transform: translate(-50%, -50%);
+  animation:
+    tg-alert-swell 0.45s ease-in-out 2,
+    tg-breathe 1.55s ease-in-out 0.9s infinite;
+}
+
+.tg-ring-success {
+  transform: translate(-50%, -50%);
+  animation: tg-success-pop 0.35s ease-out forwards;
+}
+
+.tg-finger-up {
+  transform: translate(-50%, 12px);
+  animation: tg-finger-bounce 0.85s ease-in-out infinite;
+}
+
+.tg-finger-down {
+  transform: translate(-50%, -12px);
+  animation: tg-finger-bounce-down 0.85s ease-in-out infinite;
+}
+
+.tg-miss-ripple {
+  animation: tg-miss-ripple 0.6s ease-out forwards;
+}
+
+/* Dedicated A4 Printable Sheet Styling */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .a4-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .a4-step-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
