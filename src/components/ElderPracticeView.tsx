@@ -280,7 +280,7 @@ export function ElderPracticeView({
    * ----------------------------------------------------------------------- */
   if (state.phase === 'intro') {
     return (
-      <div className="flex min-h-[100dvh] flex-col bg-[#FBF8F3] text-[#1E1B18]">
+      <div className="flex min-h-[100dvh] flex-col bg-white text-[#111827]">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
           <button
             type="button"
@@ -288,7 +288,7 @@ export function ElderPracticeView({
               stopAllVoice();
               onExit();
             }}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-[#E5DDD0] bg-white px-4 text-base font-bold text-[#1E1B18] shadow-xs transition hover:bg-[#F5EFE6]"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-base font-bold text-[#111827] transition hover:bg-[#F5F6F8]"
           >
             <ArrowLeft className="h-5 w-5" />
             返回首页
@@ -298,7 +298,7 @@ export function ElderPracticeView({
             <button
               type="button"
               onClick={onOpenPrint}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-[#E5DDD0] bg-white px-4 text-base font-bold text-[#44403C] transition hover:bg-[#F5EFE6]"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-base font-bold text-[#374151] transition hover:bg-[#F5F6F8]"
             >
               <Printer className="h-5 w-5" />
               打印 A4 折页
@@ -307,17 +307,17 @@ export function ElderPracticeView({
         </div>
 
         <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#F3D2C8] bg-[#FFF2EE] px-4 py-2 text-base font-extrabold text-[#BC3824]">
-            <Sparkles className="h-5 w-5" />
-            长辈模拟演练 · 共 {tutorial.steps.length} 步
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#F3F4F6] px-4 py-1.5 text-sm font-bold text-[#374151]">
+            <Sparkles className="h-4 w-4 text-[#07C160]" />
+            模拟演练 · 共 {tutorial.steps.length} 步
           </div>
 
-          <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-[#1E1B18] sm:text-5xl">
+          <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-[#111827] sm:text-5xl">
             {tutorial.title}
           </h1>
 
-          <p className="mt-3.5 text-lg font-medium leading-relaxed text-[#5C564F] sm:text-xl">
-            {tutorial.subtitle || '第 1 遍跟着红圈点，第 2 遍自己试，练完就记住！'}
+          <p className="mt-3.5 text-lg font-medium leading-relaxed text-[#4B5563] sm:text-xl">
+            {tutorial.subtitle || '第 1 遍跟着红框点，第 2 遍自己试，练完就记住！'}
           </p>
 
           {/* Clean 2x2 Step Roadmap */}
@@ -325,9 +325,9 @@ export function ElderPracticeView({
             {tutorial.steps.slice(0, 6).map((s, idx) => (
               <div
                 key={s.id}
-                className="flex items-center gap-2 rounded-2xl border border-[#E7DFD4] bg-white px-3.5 py-3 text-left text-sm font-bold text-[#332E2A] shadow-xs"
+                className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3 text-left text-sm font-bold text-[#1F2937]"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D94832] text-xs font-black text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5252A] text-xs font-black text-white">
                   {idx + 1}
                 </span>
                 <span className="truncate">{s.text}</span>
@@ -340,7 +340,7 @@ export function ElderPracticeView({
             <button
               type="button"
               onClick={() => handleStartPractice('guided')}
-              className="flex min-h-[72px] w-full items-center justify-center gap-3 rounded-3xl bg-[#D94832] px-6 py-4 text-2xl font-black text-white shadow-xl shadow-[#D94832]/28 transition hover:bg-[#BC3824] active:scale-[0.98]"
+              className="flex min-h-[72px] w-full items-center justify-center gap-3 rounded-2xl bg-[#07C160] px-6 py-4 text-2xl font-black text-white shadow-lg shadow-[#07C160]/25 transition hover:bg-[#059669] active:scale-[0.98]"
             >
               <Play className="h-7 w-7 fill-current" />
               开始学习（带声音）
@@ -350,16 +350,16 @@ export function ElderPracticeView({
               <button
                 type="button"
                 onClick={handleStartDemo}
-                className="flex min-h-[58px] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-[#DDD4C6] bg-white px-3 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#F5EFE6] sm:text-lg"
+                className="flex min-h-[58px] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-[#E5E7EB] bg-white px-3 py-3 text-base font-extrabold text-[#111827] transition hover:border-[#111827] hover:bg-[#F9FAFB] sm:text-lg"
               >
-                <Eye className="h-5 w-5 shrink-0 text-[#D94832]" />
+                <Eye className="h-5 w-5 shrink-0 text-[#E5252A]" />
                 先看演示
               </button>
 
               <button
                 type="button"
                 onClick={() => handleStartPractice('blind')}
-                className="flex min-h-[58px] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-[#DDD4C6] bg-white px-3 py-3 text-base font-extrabold text-[#1E1B18] transition hover:bg-[#F5EFE6] sm:text-lg"
+                className="flex min-h-[58px] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-[#E5E7EB] bg-white px-3 py-3 text-base font-extrabold text-[#111827] transition hover:border-[#111827] hover:bg-[#F9FAFB] sm:text-lg"
               >
                 <Flame className="h-5 w-5 shrink-0 text-amber-600" />
                 盲练考核
@@ -367,9 +367,9 @@ export function ElderPracticeView({
             </div>
           </div>
 
-          <div className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#ECFDF5] px-4 py-2.5 text-base font-bold text-[#15803D]">
+          <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#ECFDF5] px-4 py-2.5 text-base font-bold text-[#059669]">
             <ShieldCheck className="h-5 w-5 shrink-0" />
-            模拟练习放心点，点错了也不会扣费！
+            模拟练习放心点，点错了也不会扣费
           </div>
         </main>
       </div>
@@ -384,13 +384,13 @@ export function ElderPracticeView({
     const isBlindMastery = state.mode === 'blind';
 
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FBF8F3] px-5 py-8 text-center text-[#1E1B18]">
-        <div className="w-full max-w-lg rounded-[32px] border border-[#E7DFD4] bg-white p-7 shadow-xl sm:p-9">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#F5F6F8] px-5 py-8 text-center text-[#111827]">
+        <div className="w-full max-w-lg rounded-3xl border border-[#E5E7EB] bg-white p-7 shadow-xl sm:p-9">
           <div
             className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full ${
               isBlindMastery
                 ? 'bg-amber-100 text-amber-600'
-                : 'bg-emerald-100 text-emerald-600'
+                : 'bg-[#E7F8EE] text-[#07C160]'
             }`}
           >
             {isBlindMastery ? (
@@ -400,37 +400,37 @@ export function ElderPracticeView({
             )}
           </div>
 
-          <div className="mt-4 inline-block rounded-full bg-[#FAF6F0] px-3.5 py-1 text-sm font-extrabold text-[#5C564F]">
-            {isBlindMastery ? '🏆 第 2 遍 · 盲练巩固通关' : '✨ 第 1 遍 · 红圈带练完成'}
+          <div className="mt-4 inline-block rounded-full bg-[#F3F4F6] px-3.5 py-1 text-sm font-extrabold text-[#4B5563]">
+            {isBlindMastery ? '第 2 遍盲练巩固通关' : '第 1 遍红框带练完成'}
           </div>
 
-          <h1 className="mt-3 text-4xl font-black text-[#1E1B18]">
+          <h1 className="mt-3 text-4xl font-black text-[#111827]">
             {isBlindMastery ? '彻底学会啦！' : '学会啦！您真棒！'}
           </h1>
-          <p className="mt-2.5 text-xl font-medium text-[#5C564F]">
+          <p className="mt-2.5 text-xl font-medium text-[#4B5563]">
             {isBlindMastery
               ? `不看红圈也能独立点完「${tutorial.title}」，真手机上放心用吧！`
               : `「${tutorial.title}」全部 ${state.totalSteps} 步都顺利完成啦！`}
           </p>
 
           <div className="mt-6 grid grid-cols-3 gap-3">
-            <div className="rounded-2xl bg-[#FBF8F3] p-3.5">
-              <div className="text-2xl font-black text-[#D94832]">
+            <div className="rounded-2xl bg-[#F5F6F8] p-3.5">
+              <div className="text-2xl font-black text-[#111827]">
                 {state.totalSteps} 步
               </div>
-              <div className="mt-0.5 text-sm font-bold text-[#78716C]">全部练完</div>
+              <div className="mt-0.5 text-sm font-bold text-[#6B7280]">全部练完</div>
             </div>
             <div className="rounded-2xl bg-[#ECFDF5] p-3.5">
-              <div className="text-2xl font-black text-[#15803D]">
+              <div className="text-2xl font-black text-[#059669]">
                 {state.firstTrySteps} 步
               </div>
-              <div className="mt-0.5 text-sm font-bold text-[#166534]">一次点对</div>
+              <div className="mt-0.5 text-sm font-bold text-[#065F46]">一次点对</div>
             </div>
-            <div className="rounded-2xl bg-[#FEF3C7] p-3.5">
-              <div className="text-2xl font-black text-[#B45309]">
+            <div className="rounded-2xl bg-[#F5F6F8] p-3.5">
+              <div className="text-2xl font-black text-[#111827]">
                 {durationSec} 秒
               </div>
-              <div className="mt-0.5 text-sm font-bold text-[#92400E]">本次用时</div>
+              <div className="mt-0.5 text-sm font-bold text-[#6B7280]">本次用时</div>
             </div>
           </div>
 
@@ -441,15 +441,15 @@ export function ElderPracticeView({
                   type="button"
                   data-testid="blind-challenge-btn"
                   onClick={() => handleRestart('blind')}
-                  className="flex min-h-[66px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#D94832] px-6 text-2xl font-black text-white shadow-lg shadow-[#D94832]/25 transition hover:bg-[#BC3824] active:scale-[0.98]"
+                  className="flex min-h-[66px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#111827] px-6 text-2xl font-black text-white shadow-lg transition hover:bg-[#07C160] active:scale-[0.98]"
                 >
-                  <Flame className="h-6 w-6" />
+                  <Flame className="h-6 w-6 text-amber-400" />
                   关掉红圈，盲练一遍巩固！
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRestart('guided')}
-                  className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#E2D8C8] bg-[#FBF8F3] px-5 text-xl font-extrabold text-[#1E1B18] transition hover:bg-[#F3ECE2]"
+                  className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#E5E7EB] bg-[#F9FAFB] px-5 text-xl font-extrabold text-[#111827] transition hover:bg-[#F3F4F6]"
                 >
                   <RotateCcw className="h-5 w-5" />
                   再跟着红圈练一遍
@@ -459,7 +459,7 @@ export function ElderPracticeView({
               <button
                 type="button"
                 onClick={() => handleRestart('blind')}
-                className="flex min-h-[64px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#D94832] px-6 text-2xl font-black text-white shadow-lg shadow-[#D94832]/25 transition hover:bg-[#BC3824]"
+                className="flex min-h-[64px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#07C160] px-6 text-2xl font-black text-white shadow-lg transition hover:bg-[#059669]"
               >
                 <RotateCcw className="h-6 w-6" />
                 再盲练一遍（更熟练）
@@ -471,7 +471,7 @@ export function ElderPracticeView({
                 <button
                   type="button"
                   onClick={onOpenPrint}
-                  className="flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-lg font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+                  className="flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E5E7EB] bg-white px-4 text-lg font-extrabold text-[#111827] transition hover:bg-[#F9FAFB]"
                 >
                   <Printer className="h-5 w-5" />
                   A4 折页
@@ -483,7 +483,7 @@ export function ElderPracticeView({
                   stopAllVoice();
                   onExit();
                 }}
-                className={`flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E2D8C8] bg-white px-4 text-lg font-extrabold text-[#44403C] transition hover:bg-[#FBF8F3] ${
+                className={`flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#E5E7EB] bg-white px-4 text-lg font-extrabold text-[#374151] transition hover:bg-[#F9FAFB] ${
                   onOpenPrint ? '' : 'col-span-2'
                 }`}
               >
@@ -518,9 +518,9 @@ export function ElderPracticeView({
     : null;
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#1D1A17] text-white select-none">
-      {/* High-Contrast Top Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#25211D] px-3 py-2.5 sm:px-5">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#0D1A14] text-white select-none">
+      {/* High-Contrast Deep Pine Top Bar */}
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#12241C] px-3 py-2.5 sm:px-5">
         <button
           type="button"
           onClick={() => {
@@ -581,7 +581,7 @@ export function ElderPracticeView({
             onClick={() => setXlFont((v) => !v)}
             className={`inline-flex min-h-[48px] items-center gap-1 rounded-xl px-3 text-base font-bold transition ${
               xlFont
-                ? 'bg-[#D94832] text-white'
+                ? 'bg-[#07C160] text-white'
                 : 'bg-white/10 text-white hover:bg-white/20'
             }`}
             aria-label="切换特大字"
@@ -804,7 +804,7 @@ export function ElderPracticeView({
 
       {/* Bottom High-Contrast Giant Elder Prompt Bar */}
       {currentStep && (
-        <section className="shrink-0 border-t-4 border-[#E7DFD4] bg-[#FFFDF9] px-4 py-3.5 text-[#1E1B18] sm:px-6 sm:py-4">
+        <section className="shrink-0 border-t-4 border-[#E5E7EB] bg-white px-4 py-3.5 text-[#111827] sm:px-6 sm:py-4">
           <div className="mx-auto max-w-2xl">
             <div className="flex items-center gap-3.5">
               <button
@@ -816,8 +816,8 @@ export function ElderPracticeView({
                 aria-label="再听一遍语音提示"
                 className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl font-extrabold transition active:scale-95 ${
                   isSpeaking
-                    ? 'bg-[#D94832] text-white shadow-md'
-                    : 'bg-[#FEE2E2] text-[#B91C1C] hover:bg-[#FECACA]'
+                    ? 'bg-[#07C160] text-white shadow-md'
+                    : 'bg-[#FEE2E2] text-[#E5252A] hover:bg-[#FECACA]'
                 }`}
               >
                 <Volume2 className="h-7 w-7" />
@@ -829,7 +829,7 @@ export function ElderPracticeView({
               <div className="min-w-0 flex-1">
                 <p
                   data-testid="elder-step-prompt"
-                  className={`font-black leading-snug text-[#1E1B18] ${
+                  className={`font-black leading-snug text-[#111827] ${
                     xlFont ? 'text-[34px]' : 'text-[28px]'
                   }`}
                 >
@@ -838,13 +838,13 @@ export function ElderPracticeView({
               </div>
             </div>
 
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-[#78716C]">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-[#6B7280]">
               <div className="flex items-center gap-2">
                 {!currentStep.audioDataUrl && (
                   <button
                     type="button"
                     onClick={() => setSlowVoice((v) => !v)}
-                    className="rounded-lg bg-[#F3ECE2] px-2.5 py-1 text-xs font-extrabold text-[#44403C] hover:bg-[#E7DFD4]"
+                    className="rounded-lg bg-[#F3F4F6] px-2.5 py-1 text-xs font-extrabold text-[#374151] hover:bg-[#E5E7EB]"
                   >
                     语速：{slowVoice ? '慢速（推荐）' : '正常'}
                   </button>
@@ -860,7 +860,7 @@ export function ElderPracticeView({
                 )}
               </div>
 
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#059669]">
                 <ShieldCheck className="h-4 w-4" />
                 {isBlind
                   ? '盲练考核中 · 错 2 次自动亮提示'

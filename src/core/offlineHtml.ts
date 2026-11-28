@@ -54,12 +54,12 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
 <title>${safeTitle} · 手把手卡片离线演练</title>
 <style>
   :root {
-    --bg: #FBF8F3;
-    --ink: #1E1B18;
-    --accent: #D94832;
-    --red: #EF4444;
-    --green: #16A34A;
-    --stage: #1D1A17;
+    --bg: #FFFFFF;
+    --ink: #111827;
+    --accent: #07C160;
+    --red: #E5252A;
+    --green: #07C160;
+    --stage: #0D1A14;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif; overflow: hidden; }

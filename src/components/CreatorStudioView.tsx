@@ -488,7 +488,7 @@ export function CreatorStudioView({
     : 0;
 
   return (
-    <div className="min-h-screen bg-[#FBF8F3] pb-14 text-[#1E1B18]">
+    <div className="min-h-screen bg-[#F5F6F8] pb-14 text-[#111827]">
       <input
         ref={fileInputRef}
         type="file"
@@ -499,7 +499,7 @@ export function CreatorStudioView({
       />
 
       {/* Sticky Studio Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E7DFD4] bg-white/95 px-4 py-3 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 px-4 py-3 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
@@ -508,7 +508,7 @@ export function CreatorStudioView({
                 stopAllVoice();
                 onBack();
               }}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E2D8C8] bg-white px-3.5 text-sm font-bold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 text-sm font-bold text-[#111827] transition hover:bg-[#F5F6F8]"
             >
               <ArrowLeft className="h-4 w-4" />
               首页
@@ -519,7 +519,7 @@ export function CreatorStudioView({
               value={draft.title}
               onChange={(e) => setDraft((p) => ({ ...p, title: e.target.value }))}
               placeholder="输入教程标题，如：教爸妈给老家交电费"
-              className="min-w-[180px] flex-1 rounded-xl border border-[#E2D8C8] bg-[#FBF8F3] px-3.5 py-2.5 text-base font-extrabold text-[#1E1B18] placeholder:font-medium placeholder:text-[#A8A29E] focus:border-[#D94832] focus:bg-white focus:outline-none"
+              className="min-w-[180px] flex-1 rounded-xl border border-[#E5E7EB] bg-[#F5F6F8] px-3.5 py-2.5 text-base font-extrabold text-[#111827] placeholder:font-medium placeholder:text-[#9CA3AF] focus:border-[#111827] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -527,16 +527,16 @@ export function CreatorStudioView({
             <button
               type="button"
               onClick={() => void persistAndRun((saved) => onPreviewElder(saved))}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2D8C8] bg-white px-4 text-sm font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-4 text-sm font-extrabold text-[#111827] transition hover:border-[#111827]"
             >
-              <Play className="h-4 w-4 text-[#D94832]" />
+              <Play className="h-4 w-4 text-[#07C160]" />
               长辈视角试玩
             </button>
 
             <button
               type="button"
               onClick={() => void persistAndRun((saved) => onOpenPrint(saved))}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2D8C8] bg-white px-4 text-sm font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-4 text-sm font-extrabold text-[#111827] transition hover:border-[#111827]"
             >
               <Printer className="h-4 w-4" />
               A4 / 长图
@@ -545,7 +545,7 @@ export function CreatorStudioView({
             <button
               type="button"
               onClick={() => void persistAndRun((saved) => onOpenShare(saved))}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D94832] px-5 text-sm font-extrabold text-white shadow-md shadow-[#D94832]/25 transition hover:bg-[#BC3824]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#111827] px-5 text-sm font-extrabold text-white transition hover:bg-[#07C160]"
             >
               <Share2 className="h-4 w-4" />
               生成与交付
@@ -587,37 +587,37 @@ export function CreatorStudioView({
         {/* Empty State */}
         {draft.steps.length === 0 ? (
           <div className="grid gap-6 md:grid-cols-12">
-            <div className="rounded-3xl border-2 border-dashed border-[#D6C8B8] bg-white p-8 text-center shadow-xs md:col-span-7">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#FFF2EE] text-[#D94832]">
+            <div className="rounded-3xl border-2 border-dashed border-[#D1D5DB] bg-white p-8 text-center md:col-span-7">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#F3F4F6] text-[#111827]">
                 <ImagePlus className="h-10 w-10" />
               </div>
-              <h2 className="mt-5 text-2xl font-black text-[#1E1B18]">
-                第一步：上传几张手机截图
+              <h2 className="mt-5 text-2xl font-black text-[#111827]">
+                上传几张手机截图
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5C564F]">
-                支持一次多选 2~6 张手机截图，自动压缩至长边 1280px 以内，确保生成的离线 HTML 轻巧秒开。
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4B5563]">
+                支持一次多选 2~6 张手机截图，自动压缩至长边 1280px 以内，离线 HTML 轻巧秒开。
               </p>
 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-6 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-[#D94832] px-8 text-lg font-extrabold text-white shadow-lg shadow-[#D94832]/25 transition hover:bg-[#BC3824]"
+                className="mt-6 inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl bg-[#111827] px-8 text-base font-extrabold text-white transition hover:bg-[#07C160]"
               >
                 <ImagePlus className="h-5 w-5" />
                 选择手机截图（支持多选）
               </button>
 
-              <p className="mt-4 text-xs text-[#78716C]">
+              <p className="mt-4 text-xs text-[#6B7280]">
                 支持 PNG / JPG / WebP · 全程浏览器本地压缩与打码
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#E7DFD4] bg-white p-6 md:col-span-5">
-              <div className="flex items-center gap-2 text-base font-extrabold text-[#1E1B18]">
-                <Wand2 className="h-5 w-5 text-[#D94832]" />
-                手头没截图？套用模板秒体验制作端
+            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 md:col-span-5">
+              <div className="flex items-center gap-2 text-base font-extrabold text-[#111827]">
+                <Wand2 className="h-5 w-5 text-[#07C160]" />
+                手头没截图？套用模板秒体验制作台
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#78716C]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
                 点任意一套模板载入工作台，立即体验拖动红圈/红框、马赛克打码、方言录音与三端交付：
               </p>
 
@@ -627,17 +627,17 @@ export function CreatorStudioView({
                     key={tpl.id}
                     type="button"
                     onClick={() => handleLoadTemplateIntoEditor(tpl)}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E7DFD4] bg-[#FBF8F3] p-3 text-left transition hover:border-[#D94832] hover:bg-[#FFF5F2]"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-left transition hover:border-[#111827] hover:bg-white"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-extrabold text-[#1E1B18]">
+                      <div className="truncate text-sm font-extrabold text-[#111827]">
                         {tpl.title}
                       </div>
-                      <div className="mt-0.5 text-xs text-[#78716C]">
+                      <div className="mt-0.5 text-xs text-[#6B7280]">
                         {tpl.category} · {tpl.steps.length} 张矢量示意屏
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-extrabold text-[#D94832] shadow-xs">
+                    <span className="shrink-0 rounded-lg bg-[#111827] px-2.5 py-1 text-xs font-extrabold text-white">
                       载入编辑
                     </span>
                   </button>
@@ -649,15 +649,15 @@ export function CreatorStudioView({
           /* Ergonomic 3-Column Studio Workbench (triggers cleanly at md: 768px+ laptops!) */
           <div className="grid gap-4 md:grid-cols-12">
             {/* LEFT: Steps Manager */}
-            <aside className="rounded-3xl border border-[#E7DFD4] bg-white p-3.5 md:col-span-3">
+            <aside className="rounded-3xl border border-[#E5E7EB] bg-white p-3.5 md:col-span-3">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-[#1E1B18]">
+                <h2 className="text-sm font-extrabold text-[#111827]">
                   步骤顺序（{draft.steps.length} 步）
                 </h2>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#FFF2EE] px-2.5 py-1.5 text-xs font-extrabold text-[#BC3824] transition hover:bg-[#FFE3DC]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#F3F4F6] px-2.5 py-1.5 text-xs font-extrabold text-[#111827] transition hover:bg-[#111827] hover:text-white"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   加截图
@@ -673,11 +673,11 @@ export function CreatorStudioView({
                       onClick={() => setActiveIndex(idx)}
                       className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border p-2 transition ${
                         isActive
-                          ? 'border-[#D94832] bg-[#FFF5F2] shadow-xs'
-                          : 'border-[#E7DFD4] bg-[#FBF8F3]/70 hover:bg-[#FBF8F3]'
+                          ? 'border-[#111827] bg-[#F5F6F8] shadow-xs'
+                          : 'border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]'
                       }`}
                     >
-                      <div className="relative h-14 w-9 shrink-0 overflow-hidden rounded-lg border border-[#D6CCC2] bg-white">
+                      <div className="relative h-14 w-9 shrink-0 overflow-hidden rounded-lg border border-[#D1D5DB] bg-white">
                         {step.imageDataUrl && (
                           <img
                             src={step.imageDataUrl}
@@ -690,23 +690,23 @@ export function CreatorStudioView({
                             left: `${step.target.x * 100}%`,
                             top: `${step.target.y * 100}%`,
                           }}
-                          className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-[#EF4444]"
+                          className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-[#E5252A]"
                         />
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
-                          <span className="rounded bg-[#1E1B18] px-1.5 py-0.5 text-[10px] font-black text-white">
+                          <span className="rounded bg-[#111827] px-1.5 py-0.5 text-[10px] font-black text-white">
                             第 {idx + 1} 步
                           </span>
                           {step.audioDataUrl && (
-                            <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[#E7F8EE] px-1.5 py-0.5 text-[10px] font-bold text-[#059669]">
                               <Mic className="h-2.5 w-2.5" />
                               原声
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 truncate text-xs font-bold text-[#1E1B18]">
+                        <p className="mt-1 truncate text-xs font-bold text-[#111827]">
                           {step.text || '（未填提示语）'}
                         </p>
                       </div>
@@ -719,7 +719,7 @@ export function CreatorStudioView({
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleMoveStep(idx, -1)}
-                          className="rounded p-0.5 text-[#78716C] hover:bg-white hover:text-[#1E1B18] disabled:opacity-25"
+                          className="rounded p-0.5 text-[#6B7280] hover:bg-white hover:text-[#111827] disabled:opacity-25"
                           aria-label="上移步骤"
                         >
                           <ArrowUp className="h-3.5 w-3.5" />
@@ -728,7 +728,7 @@ export function CreatorStudioView({
                           type="button"
                           disabled={idx === draft.steps.length - 1}
                           onClick={() => handleMoveStep(idx, 1)}
-                          className="rounded p-0.5 text-[#78716C] hover:bg-white hover:text-[#1E1B18] disabled:opacity-25"
+                          className="rounded p-0.5 text-[#6B7280] hover:bg-white hover:text-[#111827] disabled:opacity-25"
                           aria-label="下移步骤"
                         >
                           <ArrowDown className="h-3.5 w-3.5" />
@@ -736,7 +736,7 @@ export function CreatorStudioView({
                         <button
                           type="button"
                           onClick={() => handleDeleteStep(idx)}
-                          className="rounded p-0.5 text-[#A8A29E] hover:bg-red-50 hover:text-red-600"
+                          className="rounded p-0.5 text-[#9CA3AF] hover:bg-red-50 hover:text-[#E5252A]"
                           aria-label="删除步骤"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -750,7 +750,7 @@ export function CreatorStudioView({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D6C8B8] text-xs font-extrabold text-[#5C564F] transition hover:border-[#D94832] hover:text-[#D94832]"
+                className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D1D5DB] text-xs font-extrabold text-[#4B5563] transition hover:border-[#111827] hover:text-[#111827]"
               >
                 <ImagePlus className="h-4 w-4" />
                 上传下一张截图
@@ -758,17 +758,17 @@ export function CreatorStudioView({
             </aside>
 
             {/* CENTER: Architectural Dot-Grid Smartphone Workbench */}
-            <section className="flex flex-col rounded-3xl border border-[#E7DFD4] bg-white p-4 md:col-span-5">
+            <section className="flex flex-col rounded-3xl border border-[#E5E7EB] bg-white p-4 md:col-span-5">
               {/* Tool + Shape Switcher */}
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex rounded-xl bg-[#F3ECE2] p-1">
+                <div className="flex rounded-xl bg-[#F3F4F6] p-1">
                   <button
                     type="button"
                     onClick={() => setTool('target')}
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
                       tool === 'target'
-                        ? 'bg-[#D94832] text-white shadow-xs'
-                        : 'text-[#5C564F]'
+                        ? 'bg-[#E5252A] text-white shadow-xs'
+                        : 'text-[#4B5563]'
                     }`}
                   >
                     <Target className="h-3.5 w-3.5" />
@@ -779,8 +779,8 @@ export function CreatorStudioView({
                     onClick={() => setTool('mosaic')}
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
                       tool === 'mosaic'
-                        ? 'bg-[#1E1B18] text-white shadow-xs'
-                        : 'text-[#5C564F]'
+                        ? 'bg-[#111827] text-white shadow-xs'
+                        : 'text-[#4B5563]'
                     }`}
                   >
                     <Eraser className="h-3.5 w-3.5" />
@@ -789,14 +789,14 @@ export function CreatorStudioView({
                 </div>
 
                 {tool === 'target' ? (
-                  <div className="flex items-center gap-1 rounded-xl border border-[#E7DFD4] bg-[#FBF8F3] p-1">
+                  <div className="flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-1">
                     <button
                       type="button"
                       onClick={() => handleShapeChange('circle')}
                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold ${
                         !isRect
-                          ? 'bg-white text-[#D94832] shadow-xs'
-                          : 'text-[#78716C]'
+                          ? 'bg-white text-[#E5252A] shadow-xs'
+                          : 'text-[#6B7280]'
                       }`}
                     >
                       <Circle className="h-3 w-3" />
@@ -807,8 +807,8 @@ export function CreatorStudioView({
                       onClick={() => handleShapeChange('rect')}
                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold ${
                         isRect
-                          ? 'bg-white text-[#D94832] shadow-xs'
-                          : 'text-[#78716C]'
+                          ? 'bg-white text-[#E5252A] shadow-xs'
+                          : 'text-[#6B7280]'
                       }`}
                     >
                       <Square className="h-3 w-3" />
@@ -820,7 +820,7 @@ export function CreatorStudioView({
                     <button
                       type="button"
                       onClick={handleUndoMosaic}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E2D8C8] px-2.5 py-1.5 text-xs font-bold text-[#5C564F] hover:bg-[#FBF8F3]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-xs font-bold text-[#4B5563] hover:bg-[#F9FAFB]"
                     >
                       <Undo2 className="h-3.5 w-3.5" />
                       撤回 ({currentUndoCount})
@@ -1214,7 +1214,7 @@ export function CreatorStudioView({
                         type="button"
                         disabled={!recordingAvailable}
                         onClick={() => void handleStartRecord()}
-                        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D94832] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#BC3824] disabled:cursor-not-allowed disabled:bg-[#D6CCC2]"
+                        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#07C160] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#059669] disabled:cursor-not-allowed disabled:bg-[#D1D5DB]"
                       >
                         <Mic className="h-4 w-4" />
                         {recordingAvailable
@@ -1231,9 +1231,9 @@ export function CreatorStudioView({
                             { rate: 0.78 },
                           );
                         }}
-                        className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl border border-[#E2D8C8] bg-[#FBF8F3] px-4 text-xs font-extrabold text-[#44403C] transition hover:bg-[#F3ECE2]"
+                        className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 text-xs font-extrabold text-[#374151] transition hover:bg-[#F3F4F6]"
                       >
-                        <Volume2 className="h-4 w-4 text-[#D94832]" />
+                        <Volume2 className="h-4 w-4 text-[#07C160]" />
                         试听系统慢速语音朗读
                       </button>
                     </div>

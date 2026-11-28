@@ -37,38 +37,38 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#EFE9DF] pb-16">
+    <div className="min-h-screen bg-[#F2F4F7] pb-16">
       {/* Top Toolbar (hidden on print) */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#E2D8C8] bg-white/95 px-4 py-3 backdrop-blur-sm">
+      <header className="no-print sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 px-4 py-3 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2D8C8] bg-white px-3.5 py-2 text-sm font-bold text-[#1E1B18] hover:bg-[#FBF8F3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-bold text-[#111827] hover:bg-[#F5F6F8]"
             >
               <ArrowLeft className="h-4 w-4" />
               返回
             </button>
             <div>
-              <h1 className="text-base font-extrabold text-[#1E1B18]">
-                省墨可打印 A4 折页 & 高清长图
+              <h1 className="text-base font-extrabold text-[#111827]">
+                省墨可打印 A4 折页与高清长图
               </h1>
-              <p className="text-xs text-[#78716C]">
-                纯白底省墨排版 · 打印后可沿虚线对折塞手机壳，或导出高清长图发微信
+              <p className="text-xs text-[#6B7280]">
+                纯白底省墨排版 · 沿虚线对折塞手机壳，或导出 1080px 高清长图发微信
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-xl bg-[#F3ECE2] p-1">
+            <div className="flex rounded-xl bg-[#F3F4F6] p-1">
               <button
                 type="button"
                 onClick={() => setLayout('fold4')}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   layout === 'fold4'
-                    ? 'bg-white text-[#1E1B18] shadow-xs'
-                    : 'text-[#5C564F]'
+                    ? 'bg-white text-[#111827] shadow-xs'
+                    : 'text-[#4B5563]'
                 }`}
               >
                 四格口袋折页
@@ -78,8 +78,8 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
                 onClick={() => setLayout('large2')}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   layout === 'large2'
-                    ? 'bg-white text-[#1E1B18] shadow-xs'
-                    : 'text-[#5C564F]'
+                    ? 'bg-white text-[#111827] shadow-xs'
+                    : 'text-[#4B5563]'
                 }`}
               >
                 两格特大字版
@@ -91,8 +91,8 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
               onClick={() => setShowFoldLines((v) => !v)}
               className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
                 showFoldLines
-                  ? 'border-[#D94832]/40 bg-[#FFF2EE] text-[#BC3824]'
-                  : 'border-[#E2D8C8] bg-white text-[#5C564F]'
+                  ? 'border-[#111827]/25 bg-[#F3F4F6] text-[#111827]'
+                  : 'border-[#E5E7EB] bg-white text-[#6B7280]'
               }`}
             >
               <Scissors className="h-3.5 w-3.5" />
@@ -103,11 +103,11 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
               type="button"
               disabled={exportingPng}
               onClick={() => void handleExportPng()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#1E1B18] bg-white px-4 py-2 text-sm font-extrabold text-[#1E1B18] transition hover:bg-[#FBF8F3] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#111827] bg-white px-4 py-2 text-sm font-extrabold text-[#111827] transition hover:bg-[#F5F6F8] disabled:opacity-50"
             >
               {pngDone ? (
                 <>
-                  <Check className="h-4 w-4 text-emerald-600" />
+                  <Check className="h-4 w-4 text-[#07C160]" />
                   已导出长图
                 </>
               ) : (
@@ -121,7 +121,7 @@ export function PrintableA4View({ tutorial, onBack }: PrintableA4ViewProps) {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D94832] px-5 py-2 text-sm font-extrabold text-white shadow-md shadow-[#D94832]/25 transition hover:bg-[#BC3824]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#111827] px-5 py-2 text-sm font-extrabold text-white transition hover:bg-[#07C160]"
             >
               <Printer className="h-4 w-4" />
               立即打印 / 存 PDF

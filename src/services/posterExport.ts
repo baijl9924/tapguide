@@ -51,29 +51,29 @@ export async function exportTutorialPngPoster(tutorial: Tutorial): Promise<strin
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('无法初始化海报画布');
 
-  // Warm paper background
-  ctx.fillStyle = '#FBF8F3';
+  // Crisp white ceramic paper background (printer friendly)
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
 
   // Header accent strip
-  ctx.fillStyle = '#D94832';
-  ctx.fillRect(0, 0, width, 12);
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(0, 0, width, 10);
 
   // Header Badge
-  drawRoundedRect(ctx, pad, 42, 270, 38, 19);
-  ctx.fillStyle = '#FFF2EE';
+  drawRoundedRect(ctx, pad, 40, 276, 38, 19);
+  ctx.fillStyle = '#F3F4F6';
   ctx.fill();
-  ctx.fillStyle = '#BC3824';
+  ctx.fillStyle = '#111827';
   ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('手把手卡片 · 爸妈防忘图解', pad + 18, 68);
+  ctx.fillText('手把手卡片 · 爸妈防忘图解', pad + 18, 66);
 
   // Title
-  ctx.fillStyle = '#1E1B18';
+  ctx.fillStyle = '#111827';
   ctx.font = '900 44px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(tutorial.title, pad, 134);
 
   // Subtitle
-  ctx.fillStyle = '#5C564F';
+  ctx.fillStyle = '#4B5563';
   ctx.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(
     tutorial.subtitle || `共 ${tutorial.steps.length} 步 · 照着红框顺序点，练两遍就记住！`,
@@ -100,7 +100,7 @@ export async function exportTutorialPngPoster(tutorial: Tutorial): Promise<strin
     // Step number badge
     ctx.beginPath();
     ctx.arc(cx + 38, cy + 38, 20, 0, Math.PI * 2);
-    ctx.fillStyle = '#D94832';
+    ctx.fillStyle = '#E5252A';
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 22px "PingFang SC", "Microsoft YaHei", sans-serif';

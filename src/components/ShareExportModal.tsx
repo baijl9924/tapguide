@@ -142,18 +142,18 @@ export function ShareExportModal({
       aria-modal="true"
       aria-label="一键生成与交付中心"
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E7DFD4] bg-[#FBF8F3] shadow-2xl">
+      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E5E7EB] bg-[#F5F6F8] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E7DFD4] bg-white px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-white px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#D94832]/12 text-[#D94832]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#111827] text-[#07C160]">
               <Share2 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-[#1E1B18]">
+              <h2 className="text-lg font-extrabold text-[#111827]">
                 一键交付给爸妈
               </h2>
-              <p className="text-xs text-[#78716C]">
+              <p className="text-xs text-[#6B7280]">
                 {tutorial.title} · 共 {tutorial.steps.length} 步
                 {voiceCount > 0 ? ` · 含 ${voiceCount} 段子女原声` : ' · 慢速语音朗读'}
               </p>
@@ -162,7 +162,7 @@ export function ShareExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#78716C] transition hover:bg-[#F3ECE2] hover:text-[#1E1B18]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#6B7280] transition hover:bg-[#F3F4F6] hover:text-[#111827]"
             aria-label="关闭弹窗"
           >
             <X className="h-5 w-5" />
@@ -170,7 +170,7 @@ export function ShareExportModal({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 border-b border-[#E7DFD4] bg-[#F4EFE7] p-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 border-b border-[#E5E7EB] bg-[#F3F4F6] p-3 sm:grid-cols-4">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -181,8 +181,8 @@ export function ShareExportModal({
                 onClick={() => setTab(item.id)}
                 className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition ${
                   active
-                    ? 'bg-[#D94832] text-white shadow-sm'
-                    : 'bg-white text-[#44403C] hover:bg-[#FFFBF6]'
+                    ? 'bg-[#111827] text-white shadow-sm'
+                    : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -229,7 +229,7 @@ export function ShareExportModal({
                           onClose();
                           onStartPractice();
                         }}
-                        className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D94832] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#D94832]/20 transition hover:bg-[#BC3824]"
+                        className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#07C160] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#07C160]/20 transition hover:bg-[#059669]"
                       >
                         <Play className="h-5 w-5 fill-current" />
                         立刻进入长辈演练
@@ -330,7 +330,7 @@ export function ShareExportModal({
                 <button
                   type="button"
                   onClick={handleDownloadOfflineHtml}
-                  className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#D94832] px-5 py-3 text-base font-extrabold text-white shadow-md shadow-[#D94832]/20 transition hover:bg-[#BC3824]"
+                  className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#111827] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#07C160]"
                 >
                   {downloadedHtml ? (
                     <>
