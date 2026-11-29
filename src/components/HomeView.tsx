@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -85,8 +85,6 @@ const TOTAL_BUILTIN_STEPS = BUILTIN_TEMPLATES.reduce((n, t) => n + t.steps.lengt
 
 type LibraryFilter = 'all' | TemplateCategoryId;
 
-type ShowcaseMode = 'guided' | 'blind' | 'rescue';
-
 export function HomeView({
   savedTutorials,
   cloudRecords,
@@ -111,50 +109,8 @@ export function HomeView({
       ? BUILTIN_TEMPLATES
       : BUILTIN_TEMPLATES.filter((t) => TEMPLATE_GROUP_OF[t.id] === libraryFilter);
 
-  // Section 2 Deep Pine Interactive 3-State Elder UX Showcase (tasteskill pinned-chapters + cursor-spotlight)
-  const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>('guided');
-  const [spotlightPos, setSpotlightPos] = useState<{ x: number; y: number }>({ x: 65, y: 45 });
-  const pinnedSectionRef = useRef<HTMLElement | null>(null);
-  const manualOverrideRef = useRef<number>(0);
-
-  useEffect(() => {
-    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mqDesktop = window.matchMedia('(min-width: 1024px)');
-    const onScroll = () => {
-      if (mqReduce.matches || !mqDesktop.matches) return;
-      // Respect recent manual chapter click for 1.8s
-      if (Date.now() - manualOverrideRef.current < 1800) return;
-      const sec = pinnedSectionRef.current;
-      if (!sec) return;
-      const rect = sec.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      if (scrollable <= 40) return;
-      const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      const nextMode: ShowcaseMode =
-        progress < 0.36 ? 'guided' : progress < 0.72 ? 'blind' : 'rescue';
-      setShowcaseMode((prev) => (prev === nextMode ? prev : nextMode));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const handleSelectShowcaseMode = (mode: ShowcaseMode) => {
-    manualOverrideRef.current = Date.now();
-    setShowcaseMode(mode);
-  };
-
-  const handleShowcasePointerMove = (e: PointerEvent<HTMLElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    if (box.width <= 0 || box.height <= 0) return;
-    setSpotlightPos({
-      x: Math.round(((e.clientX - box.left) / box.width) * 100),
-      y: Math.round(((e.clientY - box.top) / box.height) * 100),
-    });
-  };
-
   const activeHeroTpl = HERO_TEMPLATES[heroTplIdx];
   const heroStep = activeHeroTpl.steps[heroStepIdx];
-  const showcaseStep = BUILTIN_TEMPLATES[0].steps[1]; // Step 2 "服务" wide row
 
   const selectHeroTemplate = (idx: number) => {
     setHeroTplIdx(idx);
@@ -313,7 +269,7 @@ export function HomeView({
                   className="tg-btn inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl bg-[#111827] px-6 text-[16px] font-bold text-white shadow-sm hover:bg-[#1F2937]"
                 >
                   <Play className="h-4 w-4 fill-current text-[#07C160]" />
-                  看示例：{activeHeroTpl.title}
+                  开始演练：{activeHeroTpl.title}
                 </button>
 
                 <button
@@ -518,206 +474,13 @@ export function HomeView({
         </section>
 
         {/* =================================================================
-            SCREEN 2: DEEP PINE PINNED-CHAPTERS MOMENT + CURSOR SPOTLIGHT (tasteskill 2.5)
+            SCENARIO LIBRARY: 10 READY-TO-USE ELDER FLOWS + CUSTOM CREATOR
            ================================================================= */}
         <section
-          ref={pinnedSectionRef}
-          onPointerMove={handleShowcasePointerMove}
-          style={{
-            backgroundImage: `radial-gradient(620px circle at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(7, 193, 96, 0.14), transparent 62%)`,
-          }}
-          className="relative bg-[#0D1A14] text-white lg:min-h-[185svh]"
+          id="library"
+          className="border-t border-[#E5E7EB] bg-white scroll-mt-16"
         >
-          <div className="mx-auto flex max-w-6xl items-center px-5 py-16 sm:px-8 lg:sticky lg:top-[68px] lg:min-h-[calc(100svh-68px)] lg:py-12">
-            <div className="grid w-full items-center gap-12 lg:grid-cols-12">
-              {/* Left Interactive State Selector */}
-              <div className="lg:col-span-6">
-                <h2 className="text-3xl font-black leading-[1.2] tracking-[-0.02em] sm:text-4xl">
-                  为什么长辈练两遍就记住，
-                  <span className="mt-1 block text-[#6EE7B7]">
-                    而且绝不会被卡死？
-                  </span>
-                </h2>
-                <p className="mt-4 text-[15px] leading-relaxed text-[#9CA3AF]">
-                  向下滚动或点击下方三种真实演练状态，直接查看右侧长辈端画面变化。没有复杂设置，每一步都围绕老年人手抖、怕点错和记不住而设计。
-                </p>
-
-                <div className="mt-7 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectShowcaseMode('guided')}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${
-                      showcaseMode === 'guided'
-                        ? 'border-[#07C160] bg-white/10'
-                        : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-base font-extrabold text-white">
-                        第 1 遍：聚光红框带练
-                      </span>
-                      <span className="rounded-md bg-[#E5252A]/20 px-2 py-0.5 text-xs font-bold text-[#FCA5A5]">
-                        零遮挡
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#D1D5DB]">
-                      无关区域柔和压暗，目标按钮 100% 明亮无遮挡；红框自动外扩 20% 容错，手微微发抖也能准确点中。
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectShowcaseMode('blind')}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${
-                      showcaseMode === 'blind'
-                        ? 'border-[#07C160] bg-white/10'
-                        : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-base font-extrabold text-white">
-                        第 2 遍：关掉红框盲练考核
-                      </span>
-                      <span className="rounded-md bg-[#07C160]/20 px-2 py-0.5 text-xs font-bold text-[#6EE7B7]">
-                        真学会
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#D1D5DB]">
-                      带练完趁热打铁隐藏红框，让长辈靠自己记忆找到按钮；如果连点错 2 次，红框温柔重新亮起绝不挫败。
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectShowcaseMode('rescue')}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${
-                      showcaseMode === 'rescue'
-                        ? 'border-[#07C160] bg-white/10'
-                        : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-base font-extrabold text-white">
-                        连错 3 次：语音重播 + 箭头指路
-                      </span>
-                      <span className="rounded-md bg-amber-400/20 px-2 py-0.5 text-xs font-bold text-amber-300">
-                        防卡关
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#D1D5DB]">
-                      点错时立即重播子女方言原声（或慢速普通话），第 3 次误触弹出跳动「点这里」红标直指按钮。
-                    </p>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Live Visual Morphing Phone Showcase */}
-              <div className="flex justify-center lg:col-span-6">
-                <div className="w-[266px] rounded-[42px] border-[7px] border-[#26352E] bg-[#16231D] p-2 shadow-2xl">
-                  <div className="relative aspect-[390/844] w-full overflow-hidden rounded-[28px] bg-white">
-                    <img
-                      src={showcaseStep.imageDataUrl}
-                      alt="长辈演练状态演示"
-                      className="h-full w-full object-fill"
-                    />
-
-                    {/* Dynamic SVG Spotlight aligned directly to showcaseStep.target */}
-                    {showcaseMode !== 'blind' && (
-                      <svg
-                        className="pointer-events-none absolute inset-0 h-full w-full"
-                        viewBox="0 0 390 844"
-                        preserveAspectRatio="none"
-                      >
-                        <defs>
-                          <mask id="showcase-spot">
-                            <rect width="390" height="844" fill="white" />
-                            <rect
-                              x={
-                                showcaseStep.target.x * 390 -
-                                ((showcaseStep.target.w ?? 0.94) * 390) / 2 -
-                                3
-                              }
-                              y={
-                                showcaseStep.target.y * 844 -
-                                ((showcaseStep.target.h ?? 0.083) * 844) / 2 -
-                                3
-                              }
-                              width={(showcaseStep.target.w ?? 0.94) * 390 + 6}
-                              height={(showcaseStep.target.h ?? 0.083) * 844 + 6}
-                              rx="16"
-                              fill="black"
-                            />
-                          </mask>
-                        </defs>
-                        <rect
-                          width="390"
-                          height="844"
-                          fill="rgba(13,22,18,0.44)"
-                          mask="url(#showcase-spot)"
-                        />
-                      </svg>
-                    )}
-
-                    {/* Target Red Box in guided & rescue */}
-                    {showcaseMode !== 'blind' && (
-                      <div
-                        style={{
-                          left: `${showcaseStep.target.x * 100}%`,
-                          top: `${showcaseStep.target.y * 100}%`,
-                          width: `${(showcaseStep.target.w ?? 0.94) * 100}%`,
-                          height: `${(showcaseStep.target.h ?? 0.083) * 100}%`,
-                        }}
-                        className="tg-ring-base tg-ring-breathe pointer-events-none absolute z-10 rounded-xl border-[3.5px] border-[#E5252A]"
-                      />
-                    )}
-
-                    {/* Blind mode subtle status header */}
-                    {showcaseMode === 'blind' && (
-                      <div className="absolute top-12 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#111827]/90 px-3.5 py-1 text-xs font-extrabold text-[#6EE7B7] shadow">
-                        盲练考核中 · 靠记忆找「服务」
-                      </div>
-                    )}
-
-                    {/* Rescue mode animated arrow + toast */}
-                    {showcaseMode === 'rescue' && (
-                      <>
-                        <div className="absolute top-11 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/70 bg-[#EA580C] px-3.5 py-1 text-xs font-extrabold text-white shadow">
-                          看箭头这里，点红框！
-                        </div>
-                        <div
-                          style={{
-                            left: `${showcaseStep.target.x * 100}%`,
-                            top: `${(showcaseStep.target.y + (showcaseStep.target.h ?? 0.083) / 2 + 0.045) * 100}%`,
-                          }}
-                          className="tg-finger-up pointer-events-none absolute z-20 rounded-full border-2 border-white bg-[#E5252A] px-3.5 py-1 text-sm font-black text-white shadow-lg"
-                        >
-                          ↑ 点这里
-                        </div>
-                      </>
-                    )}
-
-                    {/* Bottom Elder 28px+ Bar Simulation */}
-                    <div className="absolute right-0 bottom-0 left-0 border-t-2 border-[#E5E7EB] bg-white px-3.5 py-3 text-[#111827]">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#E5252A]">
-                          <Volume2 className="h-5 w-5" />
-                        </span>
-                        <div className="text-[16px] font-black leading-snug">
-                          第 2 步：点绿图标「服务」
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =================================================================
-            SCREEN 3: ARCHITECTURAL 2x2 SCENARIO INDEX (Zero Generic Card Clutter)
-           ================================================================= */}
-        <section id="library" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 sm:py-20">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <div className="border-b border-[#E5E7EB] pb-6">
             <h2 className="text-3xl font-black tracking-[-0.02em] text-[#111827]">
               {BUILTIN_TEMPLATES.length} 个长辈最常求助的场景，打开即练
@@ -864,211 +627,120 @@ export function HomeView({
               </div>
             </article>
           </div>
-        </section>
-
-        {/* =================================================================
-            SCREEN 4: TANGIBLE 3-ARTIFACT DELIVERY + MY LOCAL LIBRARY
-           ================================================================= */}
-        <section className="border-t border-[#E5E7EB] bg-[#F5F6F8] py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-3xl font-black tracking-[-0.02em] text-[#111827]">
-                  一次制作，三种形态送到长辈手里
-                </h2>
-                <p className="mt-2 text-[15px] text-[#4B5563]">
-                  无需注册账号：既支持 AES-256 端到端加密生成微信短链（密钥不传服务器），也支持断网离线 HTML 与省墨 A4 折页。
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onStartCreate(null)}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#111827] px-5 text-sm font-bold text-white transition hover:bg-[#1F2937]"
-              >
-                <Plus className="h-4 w-4" />
-                上传截图开始制作
-              </button>
-            </div>
-
-            {/* Tangible Artifact Previews */}
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {/* Artifact 1: E2EE Cloud Short Link + Offline HTML */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <div>
-                  <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <Lock className="h-5 w-5 text-[#07C160]" />
-                      <div>
-                        <div className="font-mono text-xs font-extrabold text-[#111827]">
-                          ?s=k9m3x8p2#k=…
-                        </div>
-                        <div className="text-[11px] text-[#6B7280]">
-                          AES-256 加密 · 30 天过期可撤回
-                        </div>
-                      </div>
-                    </div>
-                    <span className="rounded bg-[#E7F8EE] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
-                      零知识
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-black text-[#111827]">
-                    端到端加密云端短链 & 离线页
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                    本机加密后上传云端，生成微信可点开的短链与二维码，密钥仅在 # 片段绝不传给服务器；也支持导出单文件离线 HTML。
-                  </p>
-                </div>
-              </div>
-
-              {/* Artifact 2: Printable Ink-Saving A4 Foldable Sheet */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <div>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border-2 border-dashed border-[#CBD5E1] bg-white p-2.5">
-                    {[1, 2, 3, 4].map((n) => (
-                      <div
-                        key={n}
-                        className="flex items-center gap-1.5 rounded-md border border-[#E5E7EB] px-2 py-1.5 text-[11px] font-bold text-[#374151]"
-                      >
-                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#E5252A] text-[10px] font-black text-white">
-                          {n}
-                        </span>
-                        第 {n} 步
-                      </div>
-                    ))}
-                  </div>
-                  <h3 className="mt-5 text-lg font-black text-[#111827]">
-                    省墨 A4 折页与高清长图
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                    纯白底省墨排版，打印沿虚线对折夹进手机壳或贴在冰箱上；同时支持一键导出 1080px 微信大字长图 PNG。
-                  </p>
-                </div>
-              </div>
-
-              {/* Artifact 3: Local Privacy-First Library */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6">
-                <div>
-                  <div className="flex items-center justify-between rounded-xl bg-[#0D1A14] px-4 py-3 text-white">
-                    <span className="text-xs font-bold text-[#D1D5DB]">
-                      隐私保护：本地马赛克 + 密文传输
-                    </span>
-                    <span className="rounded bg-[#07C160] px-2 py-0.5 text-[11px] font-black text-white">
-                      不泄明文
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-black text-[#111827]">
-                    本地马赛克 + 方言原声
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                    上传前可在本机涂抹手机号与余额，支持 15 秒家乡话录音与口播提词器，即使云端分享也只存密文。
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Saved Local Tutorials Library */}
-            {savedTutorials.length > 0 && (
-              <div className="mt-12">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-lg font-black text-[#111827]">
-                    我保存的本机教程（{savedTutorials.length}）
-                  </h3>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {savedTutorials.map((tut) => {
-                    const voiceCount = tut.steps.filter((s) => Boolean(s.audioDataUrl)).length;
-                    return (
-                      <article
-                        key={tut.id}
-                        className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="text-base font-black text-[#111827]">
-                              {tut.title}
-                            </h4>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (
-                                  window.confirm(
-                                    `确定删除「${tut.title}」吗？截图和录好的语音都会从本机删掉，无法恢复。`,
-                                  )
-                                ) {
-                                  onDeleteSaved(tut.id);
-                                }
-                              }}
-                              aria-label="删除教程"
-                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-red-50 hover:text-[#E5252A]"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280]">
-                            <span>
-                              共 {tut.steps.length} 步
-                              {voiceCount > 0 ? `，含 ${voiceCount} 段真人语音` : '，系统慢速朗读'}
-                            </span>
-                            {cloudRecords?.[tut.id] && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
-                                <Lock className="h-3 w-3" />
-                                云端加密链有效
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onStartPractice(tut, false)}
-                            className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 text-xs font-bold text-white hover:bg-[#07C160]"
-                          >
-                            <Play className="h-3.5 w-3.5 fill-current" />
-                            演练
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onStartCreate(tut)}
-                            className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#374151] hover:border-[#111827]"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                            编辑
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onOpenShare(tut)}
-                            className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#374151] hover:border-[#111827]"
-                          >
-                            <Share2 className="h-3.5 w-3.5" />
-                            交付
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onOpenPrint(tut)}
-                            className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#374151] hover:border-[#111827]"
-                          >
-                            <Printer className="h-3.5 w-3.5" />
-                            A4
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
         </section>
+
+        {/* Saved Local Tutorials Library (only rendered when user has created or imported tutorials) */}
+        {savedTutorials.length > 0 && (
+          <section className="border-t border-[#E5E7EB] bg-[#F5F6F8] py-12 sm:py-14">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-black text-[#111827]">
+                  我保存的教程（{savedTutorials.length}）
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => onStartCreate(null)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#111827] px-4 text-xs font-bold text-white transition hover:bg-[#07C160]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  新建教程
+                </button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {savedTutorials.map((tut) => {
+                  const voiceCount = tut.steps.filter((s) => Boolean(s.audioDataUrl)).length;
+                  return (
+                    <article
+                      key={tut.id}
+                      className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-base font-black text-[#111827]">
+                            {tut.title}
+                          </h4>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `确定删除「${tut.title}」吗？截图和录好的语音都会从本机删掉，无法恢复。`,
+                                )
+                              ) {
+                                onDeleteSaved(tut.id);
+                              }
+                            }}
+                            aria-label="删除教程"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-red-50 hover:text-[#E5252A]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280]">
+                          <span>
+                            共 {tut.steps.length} 步
+                            {voiceCount > 0 ? `，含 ${voiceCount} 段真人语音` : '，系统慢速朗读'}
+                          </span>
+                          {cloudRecords?.[tut.id] && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
+                              <Lock className="h-3 w-3" />
+                              云端加密链有效
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onStartPractice(tut, false)}
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 text-xs font-bold text-white hover:bg-[#07C160]"
+                        >
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                          演练
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onStartCreate(tut)}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#374151] hover:border-[#111827]"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          编辑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenShare(tut)}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#374151] hover:border-[#111827]"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                          交付
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenPrint(tut)}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-[#E5E7EB] px-3 text-xs font-bold text-[#374151] hover:border-[#111827]"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          A4
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
-      <footer className="border-t border-[#E5E7EB] bg-white py-7">
+      <footer className="border-t border-[#E5E7EB] bg-white py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 text-xs font-medium text-[#6B7280] sm:px-8">
           <div className="flex items-center gap-2">
             <BrandMark className="h-5 w-5" />
             <span className="font-bold text-[#111827]">手把手卡片 TapGuide</span>
           </div>
-          <span>2026 Qoder 高校创造力大赛 Hack4Good 作品 · 内置 {BUILTIN_TEMPLATES.length} 套演练流程（共 {TOTAL_BUILTIN_STEPS} 步），界面均为原创模拟，不含真实个人信息</span>
+          <span>模拟演练界面仅作操作练习，点错不扣费，不含真实个人信息</span>
         </div>
       </footer>
     </div>

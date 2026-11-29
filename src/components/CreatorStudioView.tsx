@@ -615,10 +615,10 @@ export function CreatorStudioView({
             <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 md:col-span-5">
               <div className="flex items-center gap-2 text-base font-extrabold text-[#111827]">
                 <Wand2 className="h-5 w-5 text-[#07C160]" />
-                手头没截图？套用模板秒体验制作台
+                手头没截图？从常用场景里选一个修改
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
-                点任意一套模板载入工作台，立即体验拖动红圈/红框、马赛克打码、方言录音与三端交付：
+                点任意一套载入编辑，可自由调整红框位置、打马赛克、重录你的语音并导出：
               </p>
 
               <div className="mt-4 max-h-[420px] space-y-2.5 overflow-y-auto pr-1">

@@ -509,9 +509,9 @@ export function ShareExportModal({
                       <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
                         <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                         <div>
-                          <strong>当前以纯静态模式运行（未连接云端存储服务）</strong>
+                          <strong>云端短链服务暂不可用</strong>
                           <p className="mt-1">
-                            当面教可直接点击「本机演练」；远程发送给长辈可切换到「离线 HTML」或「A4 与长图」。通过 <code className="font-mono">npm start</code> 或全栈部署启动后端后，此处会自动启用一键云端加密短链。
+                            当面教可直接点击「立刻进入长辈演练」；远程发给长辈请切换到「离线 HTML」或「A4 与长图」导出发送。
                           </p>
                         </div>
                       </div>
