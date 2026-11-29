@@ -65,7 +65,7 @@ export async function exportTutorialPngPoster(tutorial: Tutorial): Promise<strin
   ctx.fill();
   ctx.fillStyle = '#111827';
   ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('手把手卡片 · 爸妈防忘图解', pad + 18, 66);
+  ctx.fillText('手把手卡片 · 长辈防忘图解', pad + 18, 66);
 
   // Title
   ctx.fillStyle = '#111827';

@@ -1,4 +1,4 @@
-# 【Hack4Good】手把手卡片 TapGuide：30 秒给爸妈做离线模拟手机练习，亲手点着练、点错不扣费
+# 【Hack4Good】手把手卡片 TapGuide：30 秒给长辈做模拟手机练习，亲手点着练、点错不扣费
 
 > **参赛赛道**：Hack4Good（技术向善 · 弥合老年人数字鸿沟）
 > **作品在线访问地址（Qoder Sites）**：https://tapguide-c0eb8y8o8rn.qoder.website

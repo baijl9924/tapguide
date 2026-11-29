@@ -260,7 +260,7 @@ export function CreatorStudioView({
         setActiveIndex(startIdx);
         return {
           ...prev,
-          title: prev.title || '给爸妈的手机操作教程',
+          title: prev.title || '给长辈的手机操作教程',
           steps: [...prev.steps, ...newSteps],
         };
       });
@@ -452,7 +452,7 @@ export function CreatorStudioView({
       setErrorMsg('请先上传至少 1 张手机截图，或套用右侧内置模板秒体验');
       return null;
     }
-    const cleanTitle = draft.title.trim() || '给爸妈的手机操作教程';
+    const cleanTitle = draft.title.trim() || '给长辈的手机操作教程';
     const cleanSteps = draft.steps.map((s, idx) => ({
       ...s,
       text: s.text.trim() || `点第 ${idx + 1} 步红框位置`,
@@ -518,7 +518,7 @@ export function CreatorStudioView({
               type="text"
               value={draft.title}
               onChange={(e) => setDraft((p) => ({ ...p, title: e.target.value }))}
-              placeholder="输入教程标题，如：教爸妈给老家交电费"
+              placeholder="输入教程标题，如：教长辈给家里交电费"
               className="min-w-[180px] flex-1 rounded-xl border border-[#E5E7EB] bg-[#F5F6F8] px-3.5 py-2.5 text-base font-extrabold text-[#111827] placeholder:font-medium placeholder:text-[#9CA3AF] focus:border-[#111827] focus:bg-white focus:outline-none"
             />
           </div>
@@ -1073,7 +1073,7 @@ export function CreatorStudioView({
                     rows={3}
                     value={currentStep.text}
                     onChange={(e) => updateCurrentStep({ text: e.target.value })}
-                    placeholder="像跟爸妈说话一样写一句大白话"
+                    placeholder="像跟长辈说话一样写一句大白话"
                     className="mt-2.5 w-full resize-none rounded-2xl border border-[#E2D8C8] bg-[#FBF8F3] p-3 text-base font-extrabold text-[#1E1B18] placeholder:text-sm placeholder:font-medium placeholder:text-[#A8A29E] focus:border-[#D94832] focus:bg-white focus:outline-none"
                   />
 

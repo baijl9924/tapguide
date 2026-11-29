@@ -112,8 +112,8 @@ export function ShareExportModal({
   })();
 
   const wechatScript = activeShareUrl
-    ? `爸/妈，我给您准备了一份《${tutorial.title}》的手把手模拟练习，不用怕点错扣钱！点这个链接进去照着红框点两遍就会啦：\n${activeShareUrl}`
-    : `爸/妈，我刚给您做了一份《${tutorial.title}》的专属练习卡片！把刚发您的离线文件点右上角「用浏览器打开」，就能跟着红框和我的语音练两遍，点错也不扣钱~`;
+    ? `给您准备了一份《${tutorial.title}》的手把手模拟练习，不用怕点错扣钱！点这个链接进去照着红框点两遍就会啦：\n${activeShareUrl}`
+    : `刚给您做了一份《${tutorial.title}》的专属练习卡片！把刚发您的离线文件点右上角「用浏览器打开」，就能跟着红框和我的语音练两遍，点错也不扣钱~`;
 
   const unhydratedBuiltins = tutorial.steps.filter(
     (s) => Boolean(s.imageDataUrl) && !s.imageDataUrl?.startsWith('data:'),
@@ -265,7 +265,7 @@ export function ShareExportModal({
             </div>
             <div>
               <h2 className="text-lg font-extrabold text-[#111827]">
-                一键交付给爸妈
+                一键交付给长辈
               </h2>
               <p className="text-xs text-[#6B7280]">
                 {tutorial.title} · 共 {tutorial.steps.length} 步
@@ -331,7 +331,7 @@ export function ShareExportModal({
                         已生成免登录直达链接与二维码
                       </h3>
                       <p className="text-sm leading-relaxed text-[#4B5563]">
-                        把链接或二维码发给爸妈，点开即进入全屏模拟演练（支持红圈带练 + 关红圈盲练巩固）。
+                        把链接或二维码发给长辈，点开即进入全屏模拟演练（支持红圈带练 + 关红圈盲练巩固）。
                       </p>
 
                       <div className="flex flex-wrap gap-2.5 pt-1">
@@ -405,7 +405,7 @@ export function ShareExportModal({
                             云端加密短链已生效
                           </div>
                           <h3 className="text-lg font-extrabold text-[#111827]">
-                            发微信给爸妈，点开就能练
+                            发微信给长辈，点开就能练
                           </h3>
                           <p className="text-xs leading-relaxed text-[#6B7280]">
                             到期自动销毁：<strong>{formatExpiryDate(cloudRecord.expiresAt)}</strong> · 密文体积{' '}
@@ -511,7 +511,7 @@ export function ShareExportModal({
                         <div>
                           <strong>当前以纯静态模式运行（未连接云端存储服务）</strong>
                           <p className="mt-1">
-                            当面教可直接点击「本机演练」；远程发送给爸妈可切换到「离线 HTML」或「A4 与长图」。通过 <code className="font-mono">npm start</code> 或全栈部署启动后端后，此处会自动启用一键云端加密短链。
+                            当面教可直接点击「本机演练」；远程发送给长辈可切换到「离线 HTML」或「A4 与长图」。通过 <code className="font-mono">npm start</code> 或全栈部署启动后端后，此处会自动启用一键云端加密短链。
                           </p>
                         </div>
                       </div>
@@ -614,7 +614,7 @@ export function ShareExportModal({
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#111827]">
                     <MessageCircle className="h-4 w-4 text-emerald-600" />
-                    附赠发给爸妈的微信暖心话术
+                    附赠发给长辈的微信暖心话术
                   </span>
                   <button
                     type="button"
@@ -658,7 +658,7 @@ export function ShareExportModal({
 
               <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
                 <strong>提示：</strong>
-                发给爸妈后如在微信内置预览打不开脚本，请引导点右上角「···」→「在浏览器中打开」，即可全屏发声、离线畅练。
+                发给长辈后如在微信内置预览打不开脚本，请引导点右上角「···」→「在浏览器中打开」，即可全屏发声、离线畅练。
               </div>
 
               <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">

@@ -272,7 +272,7 @@ export function HomeView({
             {/* Left Editorial Typography & Real Mom Voice Bubble */}
             <div className="lg:col-span-6">
               <h1 className="tg-hero-rise text-[36px] font-black leading-[1.18] tracking-[-0.03em] text-[#111827] sm:text-[50px]">
-                教爸妈用手机，
+                教长辈用手机，
                 <span className="mt-2 block">
                   发红圈图不如亲手
                   <HandDrawnWordLoop>点着练</HandDrawnWordLoop>
@@ -301,7 +301,7 @@ export function HomeView({
 
               <p className="tg-hero-rise-2 mt-5 max-w-lg text-[16px] leading-[1.7] text-[#4B5563]">
                 上传几张手机截图，点一下画红框、录一句家乡话，30 秒生成模拟演练卡。
-                爸妈一屏只练一步，必须伸手点中才能过关，第 2 遍关掉红框自己试，在真手机上再也不怕点错扣费。
+                长辈一屏只练一步，必须伸手点中才能过关，第 2 遍关掉红框自己试，在真手机上再也不怕点错扣费。
               </p>
 
               {/* Two Clean Actions Only (No Badge Clutter) */}
@@ -377,7 +377,7 @@ export function HomeView({
                           {activeHeroTpl.steps.length} 步全点对啦
                         </h3>
                         <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
-                          爸妈就是这样零压力练会的，下一步可关掉红框盲练巩固。
+                          长辈就是这样零压力练会的，下一步可关掉红框盲练巩固。
                         </p>
                         <button
                           type="button"
@@ -533,7 +533,7 @@ export function HomeView({
               {/* Left Interactive State Selector */}
               <div className="lg:col-span-6">
                 <h2 className="text-3xl font-black leading-[1.2] tracking-[-0.02em] sm:text-4xl">
-                  为什么爸妈练两遍就记住，
+                  为什么长辈练两遍就记住，
                   <span className="mt-1 block text-[#6EE7B7]">
                     而且绝不会被卡死？
                   </span>
@@ -583,7 +583,7 @@ export function HomeView({
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#D1D5DB]">
-                      带练完趁热打铁隐藏红框，让爸妈靠自己记忆找到按钮；如果连点错 2 次，红框温柔重新亮起绝不挫败。
+                      带练完趁热打铁隐藏红框，让长辈靠自己记忆找到按钮；如果连点错 2 次，红框温柔重新亮起绝不挫败。
                     </p>
                   </button>
 
@@ -720,7 +720,7 @@ export function HomeView({
         <section id="library" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 sm:py-20">
           <div className="border-b border-[#E5E7EB] pb-6">
             <h2 className="text-3xl font-black tracking-[-0.02em] text-[#111827]">
-              {BUILTIN_TEMPLATES.length} 个爸妈最常求助的场景，打开即练
+              {BUILTIN_TEMPLATES.length} 个长辈最常求助的场景，打开即练
             </h2>
             <p className="mt-2 text-[15px] text-[#4B5563]">
               内置 {BUILTIN_TEMPLATES.length} 套完整操作流程（共 {TOTAL_BUILTIN_STEPS} 步模拟手机屏），可直接演练、看小手演示，或一键套用改红框、导出离线页与 A4 折页。没有想教的？自己截图做一个。
@@ -851,7 +851,7 @@ export function HomeView({
                   没有你想教的？自己做一个
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-                  打车、交电费、看医保余额、抢红包……在自己手机上一步步截图，上传后在每张图上点一下放红圈、录一句话，30 秒就是爸妈专属的练习卡。
+                  打车、交电费、看医保余额、抢红包……在自己手机上一步步截图，上传后在每张图上点一下放红圈、录一句话，30 秒就是长辈专属的练习卡。
                 </p>
                 <button
                   type="button"
@@ -874,7 +874,7 @@ export function HomeView({
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-3xl font-black tracking-[-0.02em] text-[#111827]">
-                  一次制作，三种形态送到爸妈手里
+                  一次制作，三种形态送到长辈手里
                 </h2>
                 <p className="mt-2 text-[15px] text-[#4B5563]">
                   无需注册账号：既支持 AES-256 端到端加密生成微信短链（密钥不传服务器），也支持断网离线 HTML 与省墨 A4 折页。
