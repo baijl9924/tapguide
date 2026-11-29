@@ -90,15 +90,24 @@ async function urlToDataUrl(url: string): Promise<string> {
 export async function hydrateTutorialMedia(tutorial: Tutorial): Promise<Tutorial> {
   const steps = await Promise.all(
     tutorial.steps.map(async (step) => {
-      if (!step.imageDataUrl || step.imageDataUrl.startsWith('data:')) {
-        return step;
+      let nextStep = step;
+      if (step.imageDataUrl && !step.imageDataUrl.startsWith('data:')) {
+        try {
+          const embeddedImg = await urlToDataUrl(step.imageDataUrl);
+          nextStep = { ...nextStep, imageDataUrl: embeddedImg };
+        } catch {
+          // keep original path
+        }
       }
-      try {
-        const embedded = await urlToDataUrl(step.imageDataUrl);
-        return { ...step, imageDataUrl: embedded };
-      } catch {
-        return step;
+      if (step.audioDataUrl && !step.audioDataUrl.startsWith('data:')) {
+        try {
+          const embeddedAudio = await urlToDataUrl(step.audioDataUrl);
+          nextStep = { ...nextStep, audioDataUrl: embeddedAudio };
+        } catch {
+          // keep original path
+        }
       }
+      return nextStep;
     }),
   );
   return { ...tutorial, steps };

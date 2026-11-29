@@ -30,6 +30,8 @@ function makeRealStep(
     target: { ...asset.target },
     text,
     dialectHint,
+    audioId: `voice-${id}`,
+    audioDataUrl: `./audio/${id}.mp3`,
   };
 }
 

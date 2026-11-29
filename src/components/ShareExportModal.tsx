@@ -269,7 +269,7 @@ export function ShareExportModal({
               </h2>
               <p className="text-xs text-[#6B7280]">
                 {tutorial.title} · 共 {tutorial.steps.length} 步
-                {voiceCount > 0 ? ` · 含 ${voiceCount} 段子女原声` : ' · 慢速语音朗读'}
+                {voiceCount > 0 ? ` · 含 ${voiceCount} 段真人语音` : ' · 慢速语音朗读'}
               </p>
             </div>
           </div>
@@ -646,7 +646,7 @@ export function ShareExportModal({
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
                     内嵌全部 {tutorial.steps.length} 张截图
-                    {voiceCount > 0 ? ` + ${voiceCount} 段子女方言原声` : ''}
+                    {voiceCount > 0 ? ` + ${voiceCount} 段真人语音` : ''}
                     、聚光灯红框演练与盲练考核引擎，打包为 <strong>1 个独立 .html 文件</strong>，零外部依赖！
                   </p>
                 </div>

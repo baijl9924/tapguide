@@ -94,7 +94,13 @@ function validateStep(raw: unknown, index: number): { ok: true; step: Step } | {
   if (typeof raw.audioId === 'string' && raw.audioId.trim()) {
     step.audioId = raw.audioId.trim();
   }
-  if (typeof raw.audioDataUrl === 'string' && raw.audioDataUrl.startsWith('data:audio')) {
+  if (
+    typeof raw.audioDataUrl === 'string' &&
+    (raw.audioDataUrl.startsWith('data:audio') ||
+      (raw.audioDataUrl.startsWith('./audio/') &&
+        raw.audioDataUrl.endsWith('.mp3') &&
+        !raw.audioDataUrl.includes('..')))
+  ) {
     step.audioDataUrl = raw.audioDataUrl;
   }
   if (typeof raw.audioDurationSec === 'number' && raw.audioDurationSec > 0) {

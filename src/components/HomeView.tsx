@@ -1007,7 +1007,7 @@ export function HomeView({
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280]">
                             <span>
                               共 {tut.steps.length} 步
-                              {voiceCount > 0 ? `，含 ${voiceCount} 段原声` : '，系统慢速朗读'}
+                              {voiceCount > 0 ? `，含 ${voiceCount} 段真人语音` : '，系统慢速朗读'}
                             </span>
                             {cloudRecords?.[tut.id] && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">

@@ -1,6 +1,12 @@
 let sharedAudioCtx: AudioContext | null = null;
-let currentAudioElement: HTMLAudioElement | null = null;
+let sharedAudioElement: HTMLAudioElement | null = null;
 let speechPrimed = false;
+let audioElementPrimed = false;
+let playGeneration = 0;
+
+/** Minimal 44-byte silent PCM WAV to unlock HTML5 <audio> inside iOS Safari / WeChat user gestures. */
+const SILENT_WAV_DATA_URL =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 function getAudioContext(): AudioContext | null {
   try {
@@ -18,9 +24,33 @@ function getAudioContext(): AudioContext | null {
   }
 }
 
+function getSharedAudioElement(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!sharedAudioElement) {
+    sharedAudioElement = new Audio();
+    sharedAudioElement.preload = 'auto';
+  }
+  return sharedAudioElement;
+}
+
+function setPreservesPitch(audio: HTMLAudioElement): void {
+  const anyAudio = audio as HTMLAudioElement & {
+    preservesPitch?: boolean;
+    mozPreservesPitch?: boolean;
+    webkitPreservesPitch?: boolean;
+  };
+  try {
+    anyAudio.preservesPitch = true;
+    anyAudio.mozPreservesPitch = true;
+    anyAudio.webkitPreservesPitch = true;
+  } catch {
+    // ignore unsupported flags
+  }
+}
+
 /**
- * Must be invoked directly inside a user gesture handler (e.g. "开始练习（带声音）" click).
- * Unlocks Web Audio API and SpeechSynthesis on iOS Safari and WeChat built-in browser.
+ * Must be invoked directly inside a user gesture handler (e.g. "开始学习（带声音）" click).
+ * Unlocks Web Audio API, reusable HTML5 <audio> element, and SpeechSynthesis on iOS Safari & WeChat.
  */
 export function unlockAudioOnGesture(): void {
   try {
@@ -29,7 +59,6 @@ export function unlockAudioOnGesture(): void {
       if (ctx.state === 'suspended') {
         void ctx.resume();
       }
-      // Play a silent 1-sample buffer to satisfy strict iOS/WeChat autoplay gates
       const buf = ctx.createBuffer(1, 1, 22050);
       const src = ctx.createBufferSource();
       src.buffer = buf;
@@ -40,11 +69,36 @@ export function unlockAudioOnGesture(): void {
     // Graceful no-op
   }
 
+  // Prime one reusable HTMLAudioElement inside the user click gesture so step 2..N
+  // human-voice MP3s auto-play reliably on iOS Safari and WeChat built-in browser.
+  if (!audioElementPrimed) {
+    try {
+      const audio = getSharedAudioElement();
+      if (audio) {
+        audio.src = SILENT_WAV_DATA_URL;
+        audio.muted = true;
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            audio.pause();
+            audio.muted = false;
+            audioElementPrimed = true;
+          }).catch(() => {
+            audio.muted = false;
+          });
+        } else {
+          audio.muted = false;
+          audioElementPrimed = true;
+        }
+      }
+    } catch {
+      // Graceful no-op
+    }
+  }
+
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-      // iOS Safari / WeChat-iOS only allow speechSynthesis after a speak() call made
-      // synchronously inside a user gesture. Prime it once with a silent utterance.
       if (!speechPrimed && typeof SpeechSynthesisUtterance !== 'undefined') {
         const primer = new SpeechSynthesisUtterance(' ');
         primer.volume = 0;
@@ -59,14 +113,17 @@ export function unlockAudioOnGesture(): void {
 }
 
 export function stopAllVoice(): void {
-  if (currentAudioElement) {
+  playGeneration += 1;
+  if (sharedAudioElement) {
     try {
-      currentAudioElement.pause();
-      currentAudioElement.currentTime = 0;
+      sharedAudioElement.onplay = null;
+      sharedAudioElement.onended = null;
+      sharedAudioElement.onerror = null;
+      sharedAudioElement.pause();
+      sharedAudioElement.currentTime = 0;
     } catch {
       // ignore
     }
-    currentAudioElement = null;
   }
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -159,11 +216,35 @@ export function isSpeechSynthesisAvailable(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
+/**
+ * Ranks available Chinese SpeechSynthesis voices so fallback TTS (for unrecorded custom
+ * steps) prefers natural neural/online voices over robotic legacy SAPI voices.
+ */
+function pickBestChineseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  const zhVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('zh'));
+  if (zhVoices.length === 0) return null;
+
+  const scoreVoice = (v: SpeechSynthesisVoice): number => {
+    const name = v.name.toLowerCase();
+    const lang = v.lang.toLowerCase();
+    let score = 0;
+    if (lang.startsWith('zh-cn') || lang.startsWith('zh_cn')) score += 20;
+    if (/xiaoxiao|xiaoyi|yunxi|yunyang/.test(name)) score += 100;
+    if (/natural|online|neural/.test(name)) score += 80;
+    if (/google\s*普通话|tingting|ting-ting|mei-jia|sin-ji|yu-shu/.test(name)) score += 60;
+    if (/huihui|kangkang|yaoyao/.test(name)) score -= 40;
+    return score;
+  };
+
+  return zhVoices.sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+}
+
 export function speakChineseText(
   text: string,
   options?: { rate?: number; onStart?: () => void; onEnd?: () => void },
 ): void {
   stopAllVoice();
+  const gen = playGeneration;
   if (!isSpeechSynthesisAvailable()) {
     options?.onEnd?.();
     return;
@@ -171,83 +252,115 @@ export function speakChineseText(
   try {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-CN';
-    utterance.rate = options?.rate ?? 0.8;
+    utterance.rate = options?.rate ?? 0.85;
     utterance.pitch = 1.0;
 
-    // Pick a zh-CN voice if available
     const voices = window.speechSynthesis.getVoices?.() ?? [];
-    const zhVoice =
-      voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ??
-      voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
-    if (zhVoice) {
-      utterance.voice = zhVoice;
+    const best = pickBestChineseVoice(voices);
+    if (best) {
+      utterance.voice = best;
     }
 
-    utterance.onstart = () => options?.onStart?.();
-    utterance.onend = () => options?.onEnd?.();
-    utterance.onerror = () => options?.onEnd?.();
+    utterance.onstart = () => {
+      if (gen === playGeneration) options?.onStart?.();
+    };
+    utterance.onend = () => {
+      if (gen === playGeneration) options?.onEnd?.();
+    };
+    utterance.onerror = () => {
+      if (gen === playGeneration) options?.onEnd?.();
+    };
     window.speechSynthesis.speak(utterance);
   } catch {
-    // Never throw when TTS engine is missing or blocked
     options?.onEnd?.();
   }
 }
 
 /**
+ * Plays a human-voice MP3 or recorded DataURL clip through the gesture-unlocked shared
+ * audio element (preserving natural pitch at slow/normal playback speeds), and falls
+ * back gracefully to Chinese TTS if audio fails or is unavailable.
+ */
+export function playClipWithTtsFallback(
+  audioUrl: string | undefined,
+  fallbackText: string,
+  options?: {
+    playbackRate?: number;
+    ttsRate?: number;
+    onStart?: () => void;
+    onEnd?: () => void;
+  },
+): void {
+  stopAllVoice();
+  const gen = playGeneration;
+
+  if (audioUrl) {
+    try {
+      const audio = getSharedAudioElement();
+      if (audio) {
+        audio.muted = false;
+        audio.src = audioUrl;
+        audio.playbackRate = options?.playbackRate ?? 1.0;
+        setPreservesPitch(audio);
+
+        const fallbackToTts = () => {
+          if (gen !== playGeneration) return;
+          speakChineseText(fallbackText, {
+            rate: options?.ttsRate ?? 0.85,
+            onStart: options?.onStart,
+            onEnd: options?.onEnd,
+          });
+        };
+
+        audio.onplay = () => {
+          if (gen === playGeneration) options?.onStart?.();
+        };
+        audio.onended = () => {
+          if (gen === playGeneration) options?.onEnd?.();
+        };
+        audio.onerror = fallbackToTts;
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(fallbackToTts);
+        }
+        return;
+      }
+    } catch {
+      // Fall through to TTS
+    }
+  }
+
+  speakChineseText(fallbackText, {
+    rate: options?.ttsRate ?? 0.85,
+    onStart: options?.onStart,
+    onEnd: options?.onEnd,
+  });
+}
+
+/**
  * Dual-channel elder voice player:
- * 1. Plays child's recorded dialect audio when present.
- * 2. Automatically degrades to slow Chinese speechSynthesis if no audio or playback is blocked.
- * 3. Degrades silently to text-only if browser has no TTS support (zero errors).
+ * 1. Plays human-voice MP3 (built-in neural daughter voice) or child's recorded dialect audio.
+ * 2. Automatically degrades to best available Chinese speechSynthesis if missing/blocked.
+ * 3. Degrades silently to large on-screen text if browser has no TTS support (zero errors).
  */
 export function playStepVoice(params: {
   audioDataUrl?: string;
   text: string;
   stepNumber?: number;
   rate?: number;
+  playbackRate?: number;
   onStart?: () => void;
   onEnd?: () => void;
 }): void {
-  stopAllVoice();
   const spokenText =
     params.stepNumber !== undefined
       ? `第${params.stepNumber}步，${params.text}`
       : params.text;
 
-  if (params.audioDataUrl) {
-    try {
-      const audio = new Audio(params.audioDataUrl);
-      currentAudioElement = audio;
-      audio.onplay = () => params.onStart?.();
-      audio.onended = () => {
-        if (currentAudioElement === audio) currentAudioElement = null;
-        params.onEnd?.();
-      };
-      audio.onerror = () => {
-        if (currentAudioElement === audio) currentAudioElement = null;
-        speakChineseText(spokenText, {
-          rate: params.rate ?? 0.8,
-          onStart: params.onStart,
-          onEnd: params.onEnd,
-        });
-      };
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          speakChineseText(spokenText, {
-            rate: params.rate ?? 0.8,
-            onStart: params.onStart,
-            onEnd: params.onEnd,
-          });
-        });
-      }
-      return;
-    } catch {
-      // Fallback to TTS below
-    }
-  }
-
-  speakChineseText(spokenText, {
-    rate: params.rate ?? 0.8,
+  playClipWithTtsFallback(params.audioDataUrl, spokenText, {
+    playbackRate: params.playbackRate ?? 1.0,
+    ttsRate: params.rate ?? 0.85,
     onStart: params.onStart,
     onEnd: params.onEnd,
   });

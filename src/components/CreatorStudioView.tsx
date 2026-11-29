@@ -1164,7 +1164,9 @@ export function CreatorStudioView({
                       <div className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-800">
                           <Mic className="h-4 w-4" />
-                          已录制子女原声（{currentStep.audioDurationSec ?? 3} 秒）
+                          {currentStep.audioDataUrl.startsWith('data:audio')
+                            ? `已录制子女原声（${currentStep.audioDurationSec ?? 3} 秒）`
+                            : '已配真人示范语音（可试听或重录成你的声音）'}
                         </span>
                         <button
                           type="button"

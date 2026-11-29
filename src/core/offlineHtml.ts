@@ -194,6 +194,16 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
     try {
+      if (!currentAudio) {
+        currentAudio = new Audio();
+        currentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        currentAudio.muted = true;
+        var p = currentAudio.play();
+        if (p && p.then) p.then(function(){ currentAudio.pause(); currentAudio.muted = false; }).catch(function(){ currentAudio.muted = false; });
+        else currentAudio.muted = false;
+      }
+    } catch (e) {}
+    try {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         if (!window.__tgPrimed && typeof SpeechSynthesisUtterance !== 'undefined') {
@@ -225,7 +235,7 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
   }
 
   function stopVoice() {
-    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
+    if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} }
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
 
@@ -233,7 +243,7 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
     try {
       if (!('speechSynthesis' in window)) return;
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN'; u.rate = 0.8;
+      u.lang = 'zh-CN'; u.rate = 0.85;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -242,7 +252,11 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
     stopVoice();
     if (step.audioDataUrl) {
       try {
-        currentAudio = new Audio(step.audioDataUrl);
+        if (!currentAudio) currentAudio = new Audio();
+        currentAudio.muted = false;
+        currentAudio.src = step.audioDataUrl;
+        currentAudio.playbackRate = 0.94;
+        currentAudio.preservesPitch = true;
         currentAudio.play().catch(function(){ speakTts('第' + stepNum + '步，' + step.text); });
         return;
       } catch (e) {}

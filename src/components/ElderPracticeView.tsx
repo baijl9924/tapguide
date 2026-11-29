@@ -38,11 +38,11 @@ import {
 } from '../core/stateMachine';
 import type { Point, PracticeMode, Size, Tutorial } from '../core/types';
 import {
+  playClipWithTtsFallback,
   playGentleMissTone,
   playStepVoice,
   playSuccessChime,
   playVictoryFanfare,
-  speakChineseText,
   stopAllVoice,
   unlockAudioOnGesture,
 } from '../services/audio';
@@ -135,18 +135,26 @@ export function ElderPracticeView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Preload all step images on mount so stepping 1->N is 0ms instant & resilient
+  // Preload all step images and human-voice MP3s on mount for 0ms step transitions
   useEffect(() => {
-    const preloaded: HTMLImageElement[] = [];
+    const preloadedImgs: HTMLImageElement[] = [];
+    const preloadedAudios: HTMLAudioElement[] = [];
     for (const step of tutorial.steps) {
       if (step.imageDataUrl) {
         const img = new Image();
         img.src = step.imageDataUrl;
-        preloaded.push(img);
+        preloadedImgs.push(img);
+      }
+      if (step.audioDataUrl && !step.audioDataUrl.startsWith('data:') && typeof Audio !== 'undefined') {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.src = step.audioDataUrl;
+        preloadedAudios.push(a);
       }
     }
     return () => {
-      preloaded.length = 0;
+      preloadedImgs.length = 0;
+      preloadedAudios.length = 0;
     };
   }, [tutorial.steps]);
 
@@ -171,7 +179,8 @@ export function ElderPracticeView({
       audioDataUrl: currentStep.audioDataUrl,
       text: currentStep.text,
       stepNumber: state.currentStepIndex + 1,
-      rate: slowVoice ? 0.78 : 1.0,
+      rate: slowVoice ? 0.8 : 1.0,
+      playbackRate: slowVoice ? 0.92 : 1.05,
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
     });
@@ -206,11 +215,13 @@ export function ElderPracticeView({
     if (state.phase === 'completed') {
       playVictoryFanfare();
       const timer = setTimeout(() => {
-        speakChineseText(
-          state.mode === 'blind'
+        const isBlindDone = state.mode === 'blind';
+        playClipWithTtsFallback(
+          isBlindDone ? './audio/done-blind.mp3' : './audio/done-guided.mp3',
+          isBlindDone
             ? '太厉害了，不看红圈全都点对了，您彻底学会啦！'
             : '太棒了，第一遍学会啦！再关掉红圈试一遍吧！',
-          { rate: 0.86 },
+          { playbackRate: 1.0, ttsRate: 0.86 },
         );
       }, 360);
       return () => clearTimeout(timer);
@@ -913,7 +924,7 @@ export function ElderPracticeView({
               >
                 <Volume2 className="h-7 w-7" />
                 <span className="mt-0.5 text-xs">
-                  {currentStep.audioDataUrl ? '原声' : '重听'}
+                  {currentStep.audioDataUrl?.startsWith('data:audio') ? '原声' : '重听'}
                 </span>
               </button>
 
@@ -940,16 +951,14 @@ export function ElderPracticeView({
                     看不懂？看小手点一遍
                   </button>
                 )}
-                {!currentStep.audioDataUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setSlowVoice((v) => !v)}
-                    aria-pressed={slowVoice}
-                    className="inline-flex min-h-[48px] items-center rounded-xl bg-[#F3F4F6] px-3.5 text-base font-extrabold text-[#374151] hover:bg-[#E5E7EB]"
-                  >
-                    {slowVoice ? '慢速朗读' : '正常语速'}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setSlowVoice((v) => !v)}
+                  aria-pressed={slowVoice}
+                  className="inline-flex min-h-[48px] items-center rounded-xl bg-[#F3F4F6] px-3.5 text-base font-extrabold text-[#374151] hover:bg-[#E5E7EB]"
+                >
+                  {slowVoice ? '慢速人声' : '正常语速'}
+                </button>
               </div>
 
               <span className="hidden items-center gap-1 text-sm font-bold text-[#059669] sm:inline-flex">

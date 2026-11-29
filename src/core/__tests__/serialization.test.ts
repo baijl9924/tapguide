@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   deserializeTutorial,
@@ -231,6 +233,14 @@ describe('BUILTIN_TEMPLATES integrity checks', () => {
       for (const step of tpl.steps) {
         expect(step.imageDataUrl?.startsWith('./screens/')).toBe(true);
         expect(step.imageDataUrl?.endsWith('.jpg')).toBe(true);
+        expect(step.audioDataUrl?.startsWith('./audio/')).toBe(true);
+        expect(step.audioDataUrl?.endsWith('.mp3')).toBe(true);
+        const audioDiskPath = path.resolve(
+          process.cwd(),
+          'public',
+          step.audioDataUrl!.replace(/^\.\//, ''),
+        );
+        expect(fs.existsSync(audioDiskPath)).toBe(true);
         expect(step.imageWidth).toBe(780);
         expect(step.imageHeight).toBe(1688);
         expect(step.target.x).toBeGreaterThan(0);
@@ -239,5 +249,7 @@ describe('BUILTIN_TEMPLATES integrity checks', () => {
         expect(step.target.y).toBeLessThan(1);
       }
     }
+    expect(fs.existsSync(path.resolve(process.cwd(), 'public/audio/done-guided.mp3'))).toBe(true);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'public/audio/done-blind.mp3'))).toBe(true);
   });
 });
