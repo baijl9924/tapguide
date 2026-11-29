@@ -1,19 +1,18 @@
 # 【Hack4Good】手把手卡片 TapGuide：30 秒给爸妈做离线模拟手机练习，亲手点着练、点错不扣费
 
 > **参赛赛道**：Hack4Good（技术向善 · 弥合老年人数字鸿沟）
-> **作品在线访问地址（Qoder Sites）**：`[请在此填写部署到 Qoder Sites 后的公开访问链接]`
-> **评委 10 秒直达演练链接**：`[请填入上面的链接]?play=tpl-wechat-autopay`（打开直接体验「教妈妈关掉自动续费」）
-> **Qoder 账号 UID**：`[请在此填写你的 qoder.cn 账号 UID，可在 https://qoder.cn/account/profile 查看]`
+> **作品在线访问地址（Qoder Sites）**：https://tapguide-c0eb8y8o8rn.qoder.website
+> **评委 10 秒直达演练链接**：https://tapguide-c0eb8y8o8rn.qoder.website/?play=tpl-wechat-autopay （打开直接体验「教妈妈关掉自动续费」）
+> **Qoder 账号 UID**：`01a221cb-659c-7b2e-a9fd-09dd61d1c2b9`
 > **项目源码仓库**：https://github.com/baijl9924/tapguide
-> **社交媒体分享链接（可选）**：`[若已在小红书/抖音/X 发布可附链接，标题需带 2026 Qoder 高校创造力大赛]`
 
 ---
 
 ## 一、自我介绍
 
-大家好，我是 `[学校名称]` `[专业与年级]` 的 `[你的姓名/昵称]`。（如为 2–3 人组队参赛，请在此补充队员姓名与具体分工，例如：成员 A 负责需求调研与适老化体验测试，成员 B 负责前端核心引擎开发，成员 C 负责场景素材与文档整理。）
+大家好，我是吉林大学网络空间安全专业的白佳林，本次以个人参赛。
 
-平时在外地上学，家里爸妈打来的电话里，十次有七八次是在问手机怎么用——从“视频软件每月自动扣钱怎么关”“陌生人打电话说银行卡异常怎么拉黑”，到“怎么提前在手机上挂医院的号”。每次远程教完都感觉既心疼又无力，这也是我选择 **Hack4Good** 赛道、做出「手把手卡片 TapGuide」的原因。
+平时在外地上学，家里爸妈打来的电话里，十次有七八次是在问手机怎么用——从“视频软件每月自动扣钱怎么关”“陌生人打电话说银行卡异常怎么拉黑”，到“怎么提前在手机上挂医院的号”。加上自身学习网络空间安全专业，平时格外关注老年人在电信诈骗、钓鱼短信与恶意扣费面前的脆弱处境，这也是我选择 **Hack4Good** 赛道、做出「手把手卡片 TapGuide」的出发点。
 
 ---
 
@@ -45,7 +44,7 @@
 
 首页列表末尾还提供**「没有你想教的？自己做一个」**入口——像打车、交水电费、查医保余额这类个性化需求，子女在自己手机上截几张图，30 秒就能做出爸妈专属的练习卡（内置**本地马赛克涂抹画笔**，上传后直接在本机遮住手机号和余额，零隐私外泄）。
 
-> `[建议在此插入截图：docs/screenshots/01-home-hero.png 或最新首页截图、docs/screenshots/12-home-library-10-tutorials.png]`
+> `[建议在此插入截图：docs/screenshots/01-home-hero.png、docs/screenshots/12-home-library-10-tutorials.png]`
 
 ---
 
@@ -77,9 +76,7 @@
 
 ## 五、用 Qoder 做出来的过程（开发与迭代记录）
 
-> **说明**：本项目采用 **React 18 + Vite 6 + TypeScript + Tailwind CSS v4 + Vitest** 纯前端静态架构，零后端、零外部 API Key，全部媒体与状态基于浏览器原生能力（IndexedDB、Canvas 2D、MediaRecorder、Web Audio API、Web Speech API、Print CSS），方便一键部署到 **Qoder Sites** 公开访问。完整工程记录见仓库 [DESIGN.md](https://github.com/baijl9924/tapguide/blob/main/DESIGN.md) 与 [DEVLOG.md](https://github.com/baijl9924/tapguide/blob/main/DEVLOG.md)（共 15 次清晰的 Git 提交）。
->
-> **发帖前提醒**：请对照你实际在 Qoder 中执行与修改的环节，确认下方每阶段的描述准确属实，并在对应位置贴上你的 **Qoder 对话 / 代码修改 / Qoder Sites 部署截图**。
+> **说明**：本项目采用 **React 18 + Vite 6 + TypeScript + Tailwind CSS v4 + Vitest** 纯前端静态架构，零后端、零外部 API Key，全部媒体与状态基于浏览器原生能力（IndexedDB、Canvas 2D、MediaRecorder、Web Audio API、Web Speech API、Print CSS），直接部署到 **Qoder Sites**（https://tapguide-c0eb8y8o8rn.qoder.website）公开访问。完整工程记录见仓库 [DESIGN.md](https://github.com/baijl9924/tapguide/blob/main/DESIGN.md) 与 [DEVLOG.md](https://github.com/baijl9924/tapguide/blob/main/DEVLOG.md)（共 15 次清晰的 Git 提交）。
 
 ### 阶段 1：需求拆解与纯函数架构先行（`b6d8af9` → `28c6d44`）
 - **开发推进**：先完成 `DESIGN.md` 方案设计，把最容易出 Bug 的跨分辨率坐标对齐、点击容错判定、演练状态机、Schema v1 校验与单文件离线 HTML 打包器全部抽离到 `src/core/` 纯函数目录，再配合 `src/services/` 封装 IndexedDB 离线存储、1280px 图片自动压缩、15 秒方言录音与微信/iOS 音频解锁。
