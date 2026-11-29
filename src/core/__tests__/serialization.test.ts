@@ -8,7 +8,7 @@ import {
   validateTutorial,
 } from '../serialization';
 import { CURRENT_SCHEMA_VERSION, type Tutorial } from '../types';
-import { BUILTIN_TEMPLATES } from '../../data/templates';
+import { BUILTIN_TEMPLATES, TEMPLATE_CATEGORIES, TEMPLATE_GROUP_OF } from '../../data/templates';
 
 function makeSampleTutorial(): Tutorial {
   return {
@@ -195,11 +195,29 @@ describe('serialization & schema v1 validation', () => {
 });
 
 describe('BUILTIN_TEMPLATES integrity checks', () => {
-  it('provides exactly 4 built-in high-frequency realistic flows (21 steps total)', () => {
-    expect(BUILTIN_TEMPLATES).toHaveLength(4);
+  it('provides 10 built-in high-frequency realistic flows (43 steps total)', () => {
+    expect(BUILTIN_TEMPLATES).toHaveLength(10);
     const stepCounts = BUILTIN_TEMPLATES.map((t) => t.steps.length);
-    expect(stepCounts).toEqual([6, 5, 5, 5]);
-    expect(stepCounts.reduce((a, b) => a + b, 0)).toBe(21);
+    expect(stepCounts).toEqual([6, 5, 5, 5, 4, 4, 3, 4, 3, 4]);
+    expect(stepCounts.reduce((a, b) => a + b, 0)).toBe(43);
+  });
+
+  it('every built-in template belongs to exactly one home-page group', () => {
+    const groupIds = new Set(TEMPLATE_CATEGORIES.map((c) => c.id));
+    for (const tpl of BUILTIN_TEMPLATES) {
+      expect(groupIds.has(TEMPLATE_GROUP_OF[tpl.id])).toBe(true);
+    }
+    for (const c of TEMPLATE_CATEGORIES) {
+      expect(BUILTIN_TEMPLATES.some((t) => TEMPLATE_GROUP_OF[t.id] === c.id)).toBe(true);
+    }
+  });
+
+  it('keeps every elder prompt short enough to read at a glance (≤ 20 chars)', () => {
+    for (const tpl of BUILTIN_TEMPLATES) {
+      for (const step of tpl.steps) {
+        expect([...step.text].length).toBeLessThanOrEqual(20);
+      }
+    }
   });
 
   it('every built-in template passes schema v1 validation with Retina 780x1688 assets and safe local paths', () => {
@@ -209,7 +227,7 @@ describe('BUILTIN_TEMPLATES integrity checks', () => {
       ids.add(tpl.id);
       const check = validateTutorial(tpl);
       expect(check.ok).toBe(true);
-      expect(tpl.steps.length).toBeGreaterThanOrEqual(5);
+      expect(tpl.steps.length).toBeGreaterThanOrEqual(3);
       for (const step of tpl.steps) {
         expect(step.imageDataUrl?.startsWith('./screens/')).toBe(true);
         expect(step.imageDataUrl?.endsWith('.jpg')).toBe(true);

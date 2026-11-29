@@ -12,7 +12,7 @@
 
 针对「子女上传的手机截图与方言语音如何顺利交到爸妈手里练习」这一核心链路，综合纯静态部署（Qoder Sites 零运维访问）与微信内真实长辈使用环境，采用 **本地离线优先 + 多端直达导出** 架构：
 
-1. **内置 4 套高频模板**：直接支持**极短在线链接与二维码**（如 `?play=tpl-wechat-autopay`），评委与长辈点开即进入全屏演练首屏，无需注册、零后端依赖。
+1. **内置 10 套高频模板（4 类）**：直接支持**极短在线链接与二维码**（如 `?play=tpl-wechat-autopay`），评委与长辈点开即进入全屏演练首屏，无需注册、零后端依赖。
 2. **子女自制教程（IndexedDB 本地持久化 + 轻量云端适配器预留）**：
    - 截图上传自动压缩至长边 1280px（WebP/JPEG），音频使用 `MediaRecorder` 录制最长 15 秒并存入本机 `IndexedDB`，断网复练零丢失；
    - 预留可插拔的 `CloudShareAdapter` 接口，当部署环境挂载 Qoder Sites 对象存储/服务端函数时可一键启用云端短链；
@@ -38,7 +38,7 @@
 ### 3.1 技术栈
 - **前端框架**：React 18 + Vite 6 + TypeScript (Strict) + Tailwind CSS v4
 - **图标库**：`lucide-react`
-- **单元测试**：Vitest（针对 `src/core/` 纯函数模块编写 92 项自动化测试）
+- **单元测试**：Vitest（针对 `src/core/` 纯函数模块编写 100 项自动化测试）
 - **零外部 API Key 依赖**：全程基于浏览器原生能力（Canvas 2D、IndexedDB、MediaRecorder、Web Audio API、Web Speech API、Web Share / Clipboard、Print CSS）。
 
 ### 3.2 模块划分
@@ -60,8 +60,9 @@ src/
 │   ├── share.ts               # 系统分享 / 剪贴板复制（微信内置浏览器降级 execCommand）
 │   └── posterExport.ts        # 1080px 大字长图 PNG 渲染
 ├── data/
-│   ├── generatedScreensMeta.ts # 21 张模拟手机界面的 DOM 实测红圈坐标（脚本生成）
-│   └── templates.ts           # 4 套内置高频教程模板（关自动续费 / 发定位 / 医院挂号 / 调大字体）
+│   ├── generatedScreensMeta.ts # 原 21 张模拟手机屏的 DOM 实测红圈坐标（脚本生成）
+│   ├── generatedScreensMetaMore.ts # 新增 21 张屏的坐标（render-more-screens.mjs 生成）
+│   └── templates.ts           # 10 套内置教程 + 4 类分组（防扣费防诈骗 / 和孩子联系 / 看病买菜 / 手机设置）
 └── components/
     ├── HomeView.tsx           # 首页（评委 1 键直达示例 + 4 大模板 + 自制库）
     ├── ElderPracticeView.tsx  # 长辈演练端（首屏解锁声效 + 全屏单步演练 + 自动演示 + 通关页 + 告诉孩子）

@@ -1,13 +1,26 @@
 import { CURRENT_SCHEMA_VERSION, type Step, type Tutorial } from '../core/types';
 import { GENERATED_SCREENS } from './generatedScreensMeta';
+import { GENERATED_SCREENS_MORE } from './generatedScreensMetaMore';
+
+const ALL_SCREENS = { ...GENERATED_SCREENS, ...GENERATED_SCREENS_MORE };
+
+/** Home-page groups so 10+ tutorials stay easy to scan. */
+export const TEMPLATE_CATEGORIES = [
+  { id: 'money', label: '防扣费 · 防诈骗' },
+  { id: 'family', label: '和孩子联系' },
+  { id: 'life', label: '看病 · 买菜' },
+  { id: 'settings', label: '手机设置' },
+] as const;
+export type TemplateCategoryId = (typeof TEMPLATE_CATEGORIES)[number]['id'];
 
 function makeRealStep(
-  screenKey: keyof typeof GENERATED_SCREENS,
+  screenKey: string,
   id: string,
   text: string,
   dialectHint: string,
 ): Step {
-  const asset = GENERATED_SCREENS[screenKey];
+  const asset = ALL_SCREENS[screenKey];
+  if (!asset) throw new Error(`Unknown built-in screen: ${screenKey}`);
   return {
     id,
     imageId: `real-${screenKey}`,
@@ -199,7 +212,121 @@ export const BUILTIN_TEMPLATES: Tutorial[] = [
       ),
     ],
   },
+  {
+    id: 'tpl-video-call',
+    version: CURRENT_SCHEMA_VERSION,
+    title: '给孩子打视频电话',
+    subtitle: '想孩子了就视频一下，4 步打出去，不用等孩子打过来',
+    category: '和孩子联系',
+    accentColor: '#07C160',
+    estimatedMinutes: 1,
+    isTemplate: true,
+    createdAt: 1764288004000,
+    steps: [
+      makeRealStep('video-01', 'vc-1', '点开聊天「宝贝闺女」', '先在消息列表里点最上面咱俩的对话框「宝贝闺女」。'),
+      makeRealStep('video-02', 'vc-2', '点右下角圆圈加号「＋」', '进来以后，点最右下角那个圆圈加号。'),
+      makeRealStep('video-03', 'vc-3', '点摄像机图标「视频通话」', '下面弹出一排格子，点第一排第三个摄像机「视频通话」。'),
+      makeRealStep('video-04', 'vc-4', '再点一次「视频通话」', '最后点上面那行「视频通话」，我这边就响啦！'),
+    ],
+  },
+  {
+    id: 'tpl-send-photo',
+    version: CURRENT_SCHEMA_VERSION,
+    title: '把手机里的照片发给孩子',
+    subtitle: '拍了好看的照片想给孩子看？4 步从相册里挑一张发出去',
+    category: '和孩子联系',
+    accentColor: '#07C160',
+    estimatedMinutes: 1,
+    isTemplate: true,
+    createdAt: 1764288005000,
+    steps: [
+      makeRealStep('photo-01', 'ph-1', '在聊天里点右下角「＋」', '在跟我的聊天里，点最右下角那个圆圈加号。'),
+      makeRealStep('photo-02', 'ph-2', '点第一个图标「相册」', '点第一排最左边的「相册」，就能看到你拍的照片了。'),
+      makeRealStep('photo-03', 'ph-3', '点第一张照片右上角的小圆圈', '想发哪张，就点那张照片右上角的小圆圈，变绿就是选上了。'),
+      makeRealStep('photo-04', 'ph-4', '点右下角绿色「发送(1)」', '选好了点右下角绿色的「发送」，我马上就能看到！'),
+    ],
+  },
+  {
+    id: 'tpl-pay-code',
+    version: CURRENT_SCHEMA_VERSION,
+    title: '买菜时出示付款码',
+    subtitle: '菜市场、超市扫码付钱，3 步打开付款码给收银员扫',
+    category: '买菜付款',
+    accentColor: '#2AAE67',
+    estimatedMinutes: 1,
+    isTemplate: true,
+    createdAt: 1764288006000,
+    steps: [
+      makeRealStep('pay-01', 'pay-1', '点右上角圆圈加号「＋」', '在消息页，点最右上角那个圆圈加号。'),
+      makeRealStep('pay-02', 'pay-2', '点最下面一行「收付款」', '弹出来的黑框里，点最下面一行「收付款」。'),
+      makeRealStep('pay-03', 'pay-3', '点「点击显示付款码」给收银员扫', '点中间的「点击显示付款码」，把屏幕对着收银员扫就行。付款码别发给别人哈！'),
+    ],
+  },
+  {
+    id: 'tpl-block-scam-call',
+    version: CURRENT_SCHEMA_VERSION,
+    title: '挂断并拉黑诈骗电话',
+    subtitle: '自称客服、说账户异常的陌生来电？4 步挂断并拉黑，以后再也打不进来',
+    category: '防诈骗',
+    accentColor: '#FF3B30',
+    estimatedMinutes: 1,
+    isTemplate: true,
+    createdAt: 1764288007000,
+    steps: [
+      makeRealStep('call-01', 'bc-1', '标着「疑似诈骗」，点红色「拒绝」', '屏幕上写着疑似诈骗的，别接！直接点左下角红色「拒绝」。'),
+      makeRealStep('call-02', 'bc-2', '点这个号码右边的蓝色「i」', '在最近通话里，点那个红色号码最右边的蓝色小圆圈「i」。'),
+      makeRealStep('call-03', 'bc-3', '点红字「阻止此来电号码」', '往下看，点最下面红色的「阻止此来电号码」。'),
+      makeRealStep('call-04', 'bc-4', '再点红字「阻止此号码」确认', '最后再点一次红字「阻止此号码」，这个骗子就打不进来了！'),
+    ],
+  },
+  {
+    id: 'tpl-report-scam-sms',
+    version: CURRENT_SCHEMA_VERSION,
+    title: '识破并删除"退款"诈骗短信',
+    subtitle: '说包裹丢了要赔钱、让你点链接填银行卡？千万别点，3 步删掉并举报',
+    category: '防诈骗',
+    accentColor: '#FF3B30',
+    estimatedMinutes: 1,
+    isTemplate: true,
+    createdAt: 1764288008000,
+    steps: [
+      makeRealStep('sms-01', 'sms-1', '点开这条「快递理赔」短信', '先点开最上面这条说快递丢了要赔钱的短信，看看它想干嘛。'),
+      makeRealStep('sms-02', 'sms-2', '不点链接！点蓝字「报告垃圾信息」', '里面的蓝色链接千万别点！点下面的蓝字「报告垃圾信息」。'),
+      makeRealStep('sms-03', 'sms-3', '点红字「删除并报告垃圾信息」', '点红字「删除并报告垃圾信息」，骗子短信就没了。'),
+    ],
+  },
+  {
+    id: 'tpl-home-wifi',
+    version: CURRENT_SCHEMA_VERSION,
+    title: '连上家里的 Wi-Fi 省流量',
+    subtitle: '在家看视频总提示流量不够？4 步连上家里的无线网',
+    category: '手机设置',
+    accentColor: '#007AFF',
+    estimatedMinutes: 1,
+    isTemplate: true,
+    createdAt: 1764288009000,
+    steps: [
+      makeRealStep('font-01', 'wifi-1', '在桌面点灰色齿轮「设置」', '回到手机桌面，点灰色齿轮图标「设置」。'),
+      makeRealStep('wifi-02', 'wifi-2', '点蓝色图标「无线局域网」', '点蓝色扇形图标那一行「无线局域网」。'),
+      makeRealStep('wifi-03', 'wifi-3', '点咱家的网络「Wang-Home-5G」', '在下面的网络里，找咱家路由器上写的名字「Wang-Home-5G」点一下。'),
+      makeRealStep('wifi-04', 'wifi-4', '密码输好后，点右上角「加入」', '密码照着路由器背面输好，点右上角蓝字「加入」就连上了！'),
+    ],
+  },
 ];
+
+/** Which home-page group each built-in tutorial belongs to. */
+export const TEMPLATE_GROUP_OF: Record<string, TemplateCategoryId> = {
+  'tpl-wechat-autopay': 'money',
+  'tpl-block-scam-call': 'money',
+  'tpl-report-scam-sms': 'money',
+  'tpl-send-location': 'family',
+  'tpl-video-call': 'family',
+  'tpl-send-photo': 'family',
+  'tpl-hospital-booking': 'life',
+  'tpl-pay-code': 'life',
+  'tpl-big-font': 'settings',
+  'tpl-home-wifi': 'settings',
+};
 
 export function findBuiltinTemplate(id: string): Tutorial | undefined {
   return BUILTIN_TEMPLATES.find((t) => t.id === id);

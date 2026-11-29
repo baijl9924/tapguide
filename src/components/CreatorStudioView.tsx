@@ -621,7 +621,7 @@ export function CreatorStudioView({
                 点任意一套模板载入工作台，立即体验拖动红圈/红框、马赛克打码、方言录音与三端交付：
               </p>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-4 max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
                 {BUILTIN_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
@@ -634,7 +634,7 @@ export function CreatorStudioView({
                         {tpl.title}
                       </div>
                       <div className="mt-0.5 text-xs text-[#6B7280]">
-                        {tpl.category} · {tpl.steps.length} 张矢量示意屏
+                        {tpl.category} · {tpl.steps.length} 张模拟手机屏
                       </div>
                     </div>
                     <span className="shrink-0 rounded-lg bg-[#111827] px-2.5 py-1 text-xs font-extrabold text-white">

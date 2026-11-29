@@ -18,7 +18,12 @@ import {
 import { generateOfflineHtml } from '../core/offlineHtml';
 import { deserializeTutorial } from '../core/serialization';
 import type { Tutorial } from '../core/types';
-import { BUILTIN_TEMPLATES } from '../data/templates';
+import {
+  BUILTIN_TEMPLATES,
+  TEMPLATE_CATEGORIES,
+  TEMPLATE_GROUP_OF,
+  type TemplateCategoryId,
+} from '../data/templates';
 import {
   playSuccessChime,
   playVictoryFanfare,
@@ -47,6 +52,12 @@ const PARENT_QUOTES: Record<string, string> = {
   'tpl-send-location': '“我在菜市场南门呢，手机上咋把位置发给你？”',
   'tpl-hospital-booking': '“去医院排俩小时队，提前在手机上咋挂内科号？”',
   'tpl-big-font': '“戴老花镜都看不清微信字，咋把手机字调大？”',
+  'tpl-video-call': '“想看看你，每次都得等你打过来，我咋打给你？”',
+  'tpl-send-photo': '“公园荷花拍了一大堆，咋一张张发给你看？”',
+  'tpl-pay-code': '“菜市场都让扫码，人家问我付款码在哪儿”',
+  'tpl-block-scam-call': '“又有人打电话说我银行卡出问题了，咋不让他再打？”',
+  'tpl-report-scam-sms': '“短信说快递丢了赔我 268，让点链接，能点不？”',
+  'tpl-home-wifi': '“在家刷视频老提示流量不够，家里那个网咋连？”',
 };
 
 const SHORT_TABS: Record<string, string> = {
@@ -54,7 +65,23 @@ const SHORT_TABS: Record<string, string> = {
   'tpl-send-location': '发定位',
   'tpl-hospital-booking': '医院挂号',
   'tpl-big-font': '调大字体',
+  'tpl-video-call': '视频通话',
+  'tpl-block-scam-call': '拉黑诈骗电话',
 };
+
+/** Hero phone shows a few representative flows; the full library lives further down. */
+const HERO_TEMPLATE_IDS = [
+  'tpl-wechat-autopay',
+  'tpl-block-scam-call',
+  'tpl-video-call',
+  'tpl-hospital-booking',
+];
+const HERO_TEMPLATES = HERO_TEMPLATE_IDS.map(
+  (id) => BUILTIN_TEMPLATES.find((t) => t.id === id)!,
+).filter(Boolean);
+const TOTAL_BUILTIN_STEPS = BUILTIN_TEMPLATES.reduce((n, t) => n + t.steps.length, 0);
+
+type LibraryFilter = 'all' | TemplateCategoryId;
 
 type ShowcaseMode = 'guided' | 'blind' | 'rescue';
 
@@ -75,6 +102,11 @@ export function HomeView({
   const [heroStepIdx, setHeroStepIdx] = useState(0);
   const [heroJustHit, setHeroJustHit] = useState(false);
   const [heroDone, setHeroDone] = useState(false);
+  const [libraryFilter, setLibraryFilter] = useState<LibraryFilter>('all');
+  const libraryTemplates =
+    libraryFilter === 'all'
+      ? BUILTIN_TEMPLATES
+      : BUILTIN_TEMPLATES.filter((t) => TEMPLATE_GROUP_OF[t.id] === libraryFilter);
 
   // Section 2 Deep Pine Interactive 3-State Elder UX Showcase (tasteskill pinned-chapters + cursor-spotlight)
   const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>('guided');
@@ -117,7 +149,7 @@ export function HomeView({
     });
   };
 
-  const activeHeroTpl = BUILTIN_TEMPLATES[heroTplIdx];
+  const activeHeroTpl = HERO_TEMPLATES[heroTplIdx];
   const heroStep = activeHeroTpl.steps[heroStepIdx];
   const showcaseStep = BUILTIN_TEMPLATES[0].steps[1]; // Step 2 "服务" wide row
 
@@ -297,7 +329,7 @@ export function HomeView({
             <div className="tg-device-settle flex flex-col items-center lg:col-span-6">
               {/* Scenario Switcher Pill Bar directly above phone */}
               <div className="mb-4 flex flex-wrap justify-center gap-1.5 rounded-xl bg-[#F3F4F6] p-1">
-                {BUILTIN_TEMPLATES.map((tpl, idx) => (
+                {HERO_TEMPLATES.map((tpl, idx) => (
                   <button
                     key={tpl.id}
                     type="button"
@@ -311,6 +343,12 @@ export function HomeView({
                     {SHORT_TABS[tpl.id] ?? tpl.title}
                   </button>
                 ))}
+                <a
+                  href="#library"
+                  className="rounded-lg px-3 py-1.5 text-xs font-bold text-[#07C160] transition hover:text-[#059669]"
+                >
+                  全部 {BUILTIN_TEMPLATES.length} 个 ↓
+                </a>
               </div>
 
               <div className="relative flex items-center justify-center">
@@ -676,25 +714,49 @@ export function HomeView({
         {/* =================================================================
             SCREEN 3: ARCHITECTURAL 2x2 SCENARIO INDEX (Zero Generic Card Clutter)
            ================================================================= */}
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-6">
-            <div>
-              <h2 className="text-3xl font-black tracking-[-0.02em] text-[#111827]">
-                4 个爸妈最常求助的场景，打开即练
-              </h2>
-              <p className="mt-2 text-[15px] text-[#4B5563]">
-                内置 4 套完整真实操作流程（共 21 步高清手机实景屏），可直接演练、观看滑行小手演示，或一键套用改红框、导出离线页与 A4 折页。
-              </p>
+        <section id="library" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 sm:py-20">
+          <div className="border-b border-[#E5E7EB] pb-6">
+            <h2 className="text-3xl font-black tracking-[-0.02em] text-[#111827]">
+              {BUILTIN_TEMPLATES.length} 个爸妈最常求助的场景，打开即练
+            </h2>
+            <p className="mt-2 text-[15px] text-[#4B5563]">
+              内置 {BUILTIN_TEMPLATES.length} 套完整操作流程（共 {TOTAL_BUILTIN_STEPS} 步模拟手机屏），可直接演练、看小手演示，或一键套用改红框、导出离线页与 A4 折页。没有想教的？自己截图做一个。
+            </p>
+
+            {/* Category filter: keeps 10+ tutorials scannable for a hurried child */}
+            <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="按场景筛选">
+              {[{ id: 'all' as const, label: '全部' }, ...TEMPLATE_CATEGORIES].map((c) => {
+                const count =
+                  c.id === 'all'
+                    ? BUILTIN_TEMPLATES.length
+                    : BUILTIN_TEMPLATES.filter((t) => TEMPLATE_GROUP_OF[t.id] === c.id).length;
+                const active = libraryFilter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setLibraryFilter(c.id)}
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition ${
+                      active
+                        ? 'border-[#111827] bg-[#111827] text-white'
+                        : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#111827]'
+                    }`}
+                  >
+                    {c.label}
+                    <span className={active ? 'text-white/70' : 'text-[#9CA3AF]'}>{count}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid divide-y divide-[#E5E7EB] md:grid-cols-2 md:divide-y-0">
-            {BUILTIN_TEMPLATES.map((tpl, idx) => (
+          <div className="grid gap-x-10 md:grid-cols-2">
+            {libraryTemplates.map((tpl) => (
               <article
                 key={tpl.id}
-                className={`flex flex-col gap-6 py-8 sm:flex-row sm:items-center ${
-                  idx % 2 === 1 ? 'md:border-l md:border-[#E5E7EB] md:pl-8' : 'md:pr-8'
-                } ${idx >= 2 ? 'md:border-t md:border-[#E5E7EB]' : ''}`}
+                className="flex flex-col gap-6 border-b border-[#E5E7EB] py-8 sm:flex-row sm:items-center"
               >
                 {/* Crisp Phone Thumbnail (Exact 390:844 Ratio, Zero Distortion) */}
                 <button
@@ -778,6 +840,26 @@ export function HomeView({
                 </div>
               </article>
             ))}
+
+            {/* "Add more": any other phone task becomes a tutorial from the child's own screenshots */}
+            <article className="flex flex-col justify-center gap-4 border-b border-[#E5E7EB] py-8">
+              <div className="rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-[#F9FAFB] p-6">
+                <h3 className="text-xl font-black tracking-tight text-[#111827]">
+                  没有你想教的？自己做一个
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                  打车、交电费、看医保余额、抢红包……在自己手机上一步步截图，上传后在每张图上点一下放红圈、录一句话，30 秒就是爸妈专属的练习卡。
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onStartCreate(null)}
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#07C160] px-5 text-sm font-bold text-white transition hover:bg-[#059669]"
+                >
+                  <Plus className="h-4 w-4" />
+                  用我的截图做一张
+                </button>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -975,7 +1057,7 @@ export function HomeView({
             <BrandMark className="h-5 w-5" />
             <span className="font-bold text-[#111827]">手把手卡片 TapGuide</span>
           </div>
-          <span>2026 Qoder 高校创造力大赛 Hack4Good 作品 · 内置 4 套完整实景演练流程（共 21 步），原创合成零隐私泄露</span>
+          <span>2026 Qoder 高校创造力大赛 Hack4Good 作品 · 内置 {BUILTIN_TEMPLATES.length} 套演练流程（共 {TOTAL_BUILTIN_STEPS} 步），界面均为原创模拟，不含真实个人信息</span>
         </div>
       </footer>
     </div>
