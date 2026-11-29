@@ -1,5 +1,10 @@
 import { validateTutorial } from '../core/serialization';
 import type { Tutorial } from '../core/types';
+import {
+  checkCloudHealth,
+  fetchAndDecryptCloudTutorial,
+  publishEncryptedTutorial,
+} from './cloudShare';
 
 const DB_NAME = 'tapguide-db';
 const DB_VERSION = 1;
@@ -7,22 +12,26 @@ const STORE_TUTORIALS = 'tutorials';
 const FALLBACK_LS_KEY = 'tapguide_local_tutorials_v1';
 
 /**
- * Optional adapter interface for cloud storage (e.g. Qoder Sites Object Storage / Server Functions).
- * Keeps the static offline build zero-dependency while making cloud short-link upgrades plug-and-play.
+ * Cloud share adapter backed by TapGuide's zero-knowledge AES-256-GCM `/api/shares` backend.
  */
 export interface CloudShareAdapter {
-  isConfigured(): boolean;
+  isAvailable(): Promise<boolean>;
   publishTutorial(tutorial: Tutorial): Promise<{ shareUrl: string; shortId: string }>;
-  fetchTutorial(shortId: string): Promise<Tutorial | null>;
+  fetchTutorial(shortId: string, keyBase64Url: string | null): Promise<Tutorial | null>;
 }
 
 export const defaultCloudAdapter: CloudShareAdapter = {
-  isConfigured: () => false,
-  async publishTutorial() {
-    throw new Error('当前为纯静态离线模式，未绑定云端存储服务');
+  async isAvailable() {
+    const info = await checkCloudHealth();
+    return info.available;
   },
-  async fetchTutorial() {
-    return null;
+  async publishTutorial(tutorial: Tutorial) {
+    const rec = await publishEncryptedTutorial(tutorial);
+    return { shareUrl: rec.shareUrl, shortId: rec.shortId };
+  },
+  async fetchTutorial(shortId: string, keyBase64Url: string | null) {
+    const res = await fetchAndDecryptCloudTutorial(shortId, keyBase64Url);
+    return res.ok ? res.tutorial : null;
   },
 };
 

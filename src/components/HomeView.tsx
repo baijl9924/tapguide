@@ -5,8 +5,8 @@ import {
   Download,
   Edit3,
   Eye,
-  FileCode2,
   FolderUp,
+  Lock,
   Play,
   Plus,
   Printer,
@@ -29,6 +29,7 @@ import {
   playVictoryFanfare,
   unlockAudioOnGesture,
 } from '../services/audio';
+import type { CloudShareRecord } from '../services/cloudShare';
 import { hydrateTutorialMedia } from '../services/media';
 import { triggerFileDownload } from '../services/storage';
 import {
@@ -39,6 +40,7 @@ import {
 
 interface HomeViewProps {
   savedTutorials: Tutorial[];
+  cloudRecords?: Record<string, CloudShareRecord>;
   onStartPractice: (tutorial: Tutorial, demo?: boolean) => void;
   onStartCreate: (fromTutorial?: Tutorial | null) => void;
   onOpenPrint: (tutorial: Tutorial) => void;
@@ -87,6 +89,7 @@ type ShowcaseMode = 'guided' | 'blind' | 'rescue';
 
 export function HomeView({
   savedTutorials,
+  cloudRecords,
   onStartPractice,
   onStartCreate,
   onOpenPrint,
@@ -874,7 +877,7 @@ export function HomeView({
                   一次制作，三种形态送到爸妈手里
                 </h2>
                 <p className="mt-2 text-[15px] text-[#4B5563]">
-                  不依赖服务器与账号，截图和方言语音全程保存在本机浏览器，兼顾当面教、微信传与纸质备忘。
+                  无需注册账号：既支持 AES-256 端到端加密生成微信短链（密钥不传服务器），也支持断网离线 HTML 与省墨 A4 折页。
                 </p>
               </div>
               <button
@@ -889,30 +892,30 @@ export function HomeView({
 
             {/* Tangible Artifact Previews */}
             <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {/* Artifact 1: Offline Single-File HTML */}
+              {/* Artifact 1: E2EE Cloud Short Link + Offline HTML */}
               <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6">
                 <div>
                   <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3">
                     <div className="flex items-center gap-2.5">
-                      <FileCode2 className="h-5 w-5 text-[#07C160]" />
+                      <Lock className="h-5 w-5 text-[#07C160]" />
                       <div>
-                        <div className="text-xs font-extrabold text-[#111827]">
-                          关掉自动续费-演练.html
+                        <div className="font-mono text-xs font-extrabold text-[#111827]">
+                          ?s=k9m3x8p2#k=…
                         </div>
                         <div className="text-[11px] text-[#6B7280]">
-                          零外链依赖 · 断网可用
+                          AES-256 加密 · 30 天过期可撤回
                         </div>
                       </div>
                     </div>
                     <span className="rounded bg-[#E7F8EE] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
-                      单文件
+                      零知识
                     </span>
                   </div>
                   <h3 className="mt-5 text-lg font-black text-[#111827]">
-                    单文件离线交互 HTML
+                    端到端加密云端短链 & 离线页
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                    把截图、子女方言录音与完整交互演练引擎打包为 1 个离线文件，手机浏览器打开无网络也能点着练。
+                    本机加密后上传云端，生成微信可点开的短链与二维码，密钥仅在 # 片段绝不传给服务器；也支持导出单文件离线 HTML。
                   </p>
                 </div>
               </div>
@@ -947,17 +950,17 @@ export function HomeView({
                 <div>
                   <div className="flex items-center justify-between rounded-xl bg-[#0D1A14] px-4 py-3 text-white">
                     <span className="text-xs font-bold text-[#D1D5DB]">
-                      隐私保护：本地马赛克涂抹
+                      隐私保护：本地马赛克 + 密文传输
                     </span>
                     <span className="rounded bg-[#07C160] px-2 py-0.5 text-[11px] font-black text-white">
-                      不传云端
+                      不泄明文
                     </span>
                   </div>
                   <h3 className="mt-5 text-lg font-black text-[#111827]">
                     本地马赛克 + 方言原声
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                    上传截图前可本地涂抹手机号与余额，支持 15 秒家乡话录音与口播提词器，所有数据安全留在你本机。
+                    上传前可在本机涂抹手机号与余额，支持 15 秒家乡话录音与口播提词器，即使云端分享也只存密文。
                   </p>
                 </div>
               </div>
@@ -1001,10 +1004,18 @@ export function HomeView({
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
-                          <p className="mt-1 text-xs font-semibold text-[#6B7280]">
-                            共 {tut.steps.length} 步
-                            {voiceCount > 0 ? `，含 ${voiceCount} 段原声` : '，系统慢速朗读'}
-                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280]">
+                            <span>
+                              共 {tut.steps.length} 步
+                              {voiceCount > 0 ? `，含 ${voiceCount} 段原声` : '，系统慢速朗读'}
+                            </span>
+                            {cloudRecords?.[tut.id] && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
+                                <Lock className="h-3 w-3" />
+                                云端加密链有效
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <div className="mt-4 flex flex-wrap gap-2">

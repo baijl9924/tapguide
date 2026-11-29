@@ -6,3 +6,4 @@ coverage/
 *.tsbuildinfo
 .taste-skill/
 scripts/assets/
+data/
