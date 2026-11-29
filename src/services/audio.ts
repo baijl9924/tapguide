@@ -1,5 +1,6 @@
 let sharedAudioCtx: AudioContext | null = null;
 let currentAudioElement: HTMLAudioElement | null = null;
+let speechPrimed = false;
 
 function getAudioContext(): AudioContext | null {
   try {
@@ -42,6 +43,15 @@ export function unlockAudioOnGesture(): void {
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+      // iOS Safari / WeChat-iOS only allow speechSynthesis after a speak() call made
+      // synchronously inside a user gesture. Prime it once with a silent utterance.
+      if (!speechPrimed && typeof SpeechSynthesisUtterance !== 'undefined') {
+        const primer = new SpeechSynthesisUtterance(' ');
+        primer.volume = 0;
+        primer.lang = 'zh-CN';
+        window.speechSynthesis.speak(primer);
+        speechPrimed = true;
+      }
     }
   } catch {
     // Graceful no-op

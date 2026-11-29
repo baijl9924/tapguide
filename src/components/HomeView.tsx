@@ -904,9 +904,17 @@ export function HomeView({
                             </h4>
                             <button
                               type="button"
-                              onClick={() => onDeleteSaved(tut.id)}
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    `确定删除「${tut.title}」吗？截图和录好的语音都会从本机删掉，无法恢复。`,
+                                  )
+                                ) {
+                                  onDeleteSaved(tut.id);
+                                }
+                              }}
                               aria-label="删除教程"
-                              className="rounded-lg p-1 text-[#9CA3AF] hover:bg-red-50 hover:text-[#E5252A]"
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-red-50 hover:text-[#E5252A]"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>

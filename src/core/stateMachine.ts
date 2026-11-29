@@ -56,17 +56,36 @@ export function practiceReducer(
         ...createPracticeState(state.totalSteps, 'guided'),
         phase: 'demo',
         currentStepIndex: 0,
+        demoScope: 'all',
+      };
+    }
+
+    case 'DEMO_CURRENT_STEP': {
+      // Elder is stuck on step N mid-practice: show the finger on THIS step only,
+      // keep mode / progress / timer / stats untouched.
+      if (state.phase !== 'practicing') return state;
+      return {
+        ...state,
+        phase: 'demo',
+        demoScope: 'step',
+        stepAssisted: true,
+        showFingerHint: false,
+        lastWrongPoint: null,
       };
     }
 
     case 'DEMO_ADVANCE': {
       if (state.phase !== 'demo') return state;
+      if (state.demoScope === 'step') {
+        return resumeAfterStepDemo(state);
+      }
       const nextIndex = state.currentStepIndex + 1;
       if (nextIndex >= state.totalSteps) {
         return {
           ...state,
           phase: 'intro',
           currentStepIndex: 0,
+          demoScope: undefined,
         };
       }
       return {
@@ -77,6 +96,9 @@ export function practiceReducer(
 
     case 'DEMO_STOP': {
       if (state.phase !== 'demo') return state;
+      if (state.demoScope === 'step') {
+        return resumeAfterStepDemo(state);
+      }
       return {
         ...createPracticeState(state.totalSteps, 'guided'),
         phase: 'intro',
@@ -101,7 +123,7 @@ export function practiceReducer(
 
     case 'TAP_HIT': {
       if (state.phase !== 'practicing') return state;
-      const wasFirstTry = state.stepWrongCount === 0;
+      const wasFirstTry = state.stepWrongCount === 0 && !state.stepAssisted;
       return {
         ...state,
         phase: 'step_success',
@@ -122,6 +144,7 @@ export function practiceReducer(
           stepWrongCount: 0,
           showFingerHint: false,
           lastWrongPoint: null,
+          stepAssisted: false,
           completedAt: action.now,
         };
       }
@@ -133,6 +156,7 @@ export function practiceReducer(
         guideRevealed: state.mode === 'guided',
         showFingerHint: false,
         lastWrongPoint: null,
+        stepAssisted: false,
       };
     }
 
@@ -160,6 +184,21 @@ export function practiceReducer(
     default:
       return state;
   }
+}
+
+/**
+ * Return from a single-step "看不懂？" demo back to the SAME step the elder was stuck on.
+ * The guide stays visible (even in blind mode) because they just asked for help.
+ */
+function resumeAfterStepDemo(state: PracticeState): PracticeState {
+  return {
+    ...state,
+    phase: 'practicing',
+    demoScope: undefined,
+    guideRevealed: true,
+    showFingerHint: false,
+    lastWrongPoint: null,
+  };
 }
 
 export function getProgressLabel(state: PracticeState): string {

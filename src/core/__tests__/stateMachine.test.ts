@@ -224,3 +224,81 @@ describe('practiceReducer state machine', () => {
     expect(s.guideRevealed).toBe(false);
   });
 });
+
+describe('single-step "看不懂？" demo keeps progress', () => {
+  const reachStep = (total: number, stepIndex: number, mode: 'guided' | 'blind' = 'guided') => {
+    let s = practiceReducer(createPracticeState(total), {
+      type: 'START_PRACTICE',
+      now: 1000,
+      mode,
+    });
+    for (let i = 0; i < stepIndex; i++) {
+      s = practiceReducer(s, { type: 'TAP_HIT', now: 1000 + i });
+      s = practiceReducer(s, { type: 'ADVANCE_STEP', now: 1000 + i });
+    }
+    return s;
+  };
+
+  it('demos only the current step instead of restarting from step 1', () => {
+    let s = reachStep(6, 4);
+    expect(s.currentStepIndex).toBe(4);
+    s = practiceReducer(s, { type: 'DEMO_CURRENT_STEP' });
+    expect(s.phase).toBe('demo');
+    expect(s.demoScope).toBe('step');
+    expect(s.currentStepIndex).toBe(4);
+    expect(s.startedAt).toBe(1000);
+    expect(s.firstTrySteps).toBe(4);
+  });
+
+  it('returns to practicing the SAME step after the demo finishes', () => {
+    let s = reachStep(6, 3);
+    s = practiceReducer(s, { type: 'DEMO_CURRENT_STEP' });
+    s = practiceReducer(s, { type: 'DEMO_ADVANCE' });
+    expect(s.phase).toBe('practicing');
+    expect(s.currentStepIndex).toBe(3);
+    expect(s.demoScope).toBeUndefined();
+  });
+
+  it('"我自己来点" (DEMO_STOP) during a step demo also resumes the same step', () => {
+    let s = reachStep(5, 2);
+    s = practiceReducer(s, { type: 'DEMO_CURRENT_STEP' });
+    s = practiceReducer(s, { type: 'DEMO_STOP' });
+    expect(s.phase).toBe('practicing');
+    expect(s.currentStepIndex).toBe(2);
+  });
+
+  it('keeps blind mode but reveals the guide after asking for help', () => {
+    let s = reachStep(4, 1, 'blind');
+    expect(s.guideRevealed).toBe(false);
+    s = practiceReducer(s, { type: 'DEMO_CURRENT_STEP' });
+    s = practiceReducer(s, { type: 'DEMO_ADVANCE' });
+    expect(s.mode).toBe('blind');
+    expect(s.guideRevealed).toBe(true);
+  });
+
+  it('a step solved after watching the demo is not counted as first-try', () => {
+    let s = reachStep(3, 1);
+    s = practiceReducer(s, { type: 'DEMO_CURRENT_STEP' });
+    s = practiceReducer(s, { type: 'DEMO_ADVANCE' });
+    s = practiceReducer(s, { type: 'TAP_HIT', now: 5000 });
+    expect(s.firstTrySteps).toBe(1);
+    s = practiceReducer(s, { type: 'ADVANCE_STEP', now: 5800 });
+    expect(s.stepAssisted).toBe(false);
+    s = practiceReducer(s, { type: 'TAP_HIT', now: 6000 });
+    expect(s.firstTrySteps).toBe(2);
+  });
+
+  it('ignores DEMO_CURRENT_STEP outside of practicing', () => {
+    const intro = createPracticeState(3);
+    expect(practiceReducer(intro, { type: 'DEMO_CURRENT_STEP' })).toBe(intro);
+  });
+
+  it('full intro demo still walks every step and returns to intro', () => {
+    let s = practiceReducer(createPracticeState(2), { type: 'START_DEMO' });
+    expect(s.demoScope).toBe('all');
+    s = practiceReducer(s, { type: 'DEMO_ADVANCE' });
+    expect(s.currentStepIndex).toBe(1);
+    s = practiceReducer(s, { type: 'DEMO_ADVANCE' });
+    expect(s.phase).toBe('intro');
+  });
+});

@@ -108,11 +108,20 @@ export interface PracticeState {
   startedAt: number | null;
   completedAt: number | null;
   feedbackNonce: number;
+  /**
+   * 'all'  — full walkthrough from step 1 (intro "先看演示"), returns to intro when done.
+   * 'step' — elder got stuck mid-practice and asked "看不懂？" — demo ONLY the current
+   *          step, then resume practicing the same step without losing progress.
+   */
+  demoScope?: 'all' | 'step';
+  /** True once the elder watched the single-step demo for the current step (not a first-try). */
+  stepAssisted?: boolean;
 }
 
 export type PracticeAction =
   | { type: 'START_PRACTICE'; now: number; mode?: PracticeMode }
   | { type: 'START_DEMO' }
+  | { type: 'DEMO_CURRENT_STEP' }
   | { type: 'DEMO_ADVANCE' }
   | { type: 'DEMO_STOP' }
   | { type: 'TAP_HIT'; now: number }

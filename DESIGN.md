@@ -38,8 +38,8 @@
 ### 3.1 技术栈
 - **前端框架**：React 18 + Vite 6 + TypeScript (Strict) + Tailwind CSS v4
 - **图标库**：`lucide-react`
-- **单元测试**：Vitest（针对 `src/core/` 纯函数模块编写 60+ 项自动化测试）
-- **零外部 API Key 依赖**：全程基于浏览器原生能力（Canvas 2D、IndexedDB、MediaRecorder、Web Audio API、Web Speech API、Print CSS）。
+- **单元测试**：Vitest（针对 `src/core/` 纯函数模块编写 92 项自动化测试）
+- **零外部 API Key 依赖**：全程基于浏览器原生能力（Canvas 2D、IndexedDB、MediaRecorder、Web Audio API、Web Speech API、Web Share / Clipboard、Print CSS）。
 
 ### 3.2 模块划分
 
@@ -49,23 +49,42 @@ src/
 │   ├── types.ts               # 数据模型（Tutorial v1, Step, TargetCircle, Rect）
 │   ├── geometry.ts            # 图片相对坐标 (0~1) ↔ 容器屏幕像素坐标精确换算
 │   ├── hitTest.ts             # 点击命中判定（含 20% 长辈防抖容错圈与边界保护）
-│   ├── stateMachine.ts        # 演练状态机（步骤推进、连错 3 次指路升级、统计、重练）
+│   ├── stateMachine.ts        # 演练状态机（步骤推进、连错 3 次指路、单步求助演示、盲练、统计、重练）
 │   ├── serialization.ts       # Schema v1 校验、序列化、反序列化、迁移兼容
-│   ├── offlineHtml.ts         # 单文件离线交互式 HTML 生成器（零外部依赖）
-│   └── qrSvg.ts               # 纯前端轻量二维码/分享卡片 SVG 编码器
+│   ├── masteryMessage.ts      # 「告诉孩子：我学会了」回报文案
+│   └── offlineHtml.ts         # 单文件离线交互式 HTML 生成器（零外部依赖）
 ├── services/
 │   ├── storage.ts             # IndexedDB 教程与媒体持久化 + 本地导入导出
-│   ├── media.ts               # 图片 1280px 压缩、马赛克打码合成、MediaRecorder 录音
-│   └── audio.ts               # 微信/iOS 音频解锁、子女原声播放、SpeechSynthesis 降级、Web Audio 正向音效
+│   ├── media.ts               # 图片 1280px 压缩、马赛克打码合成、MediaRecorder 录音、离线 Base64 水合
+│   ├── audio.ts               # 微信/iOS 音频解锁、子女原声播放、SpeechSynthesis 降级、Web Audio 正向音效
+│   ├── share.ts               # 系统分享 / 剪贴板复制（微信内置浏览器降级 execCommand）
+│   └── posterExport.ts        # 1080px 大字长图 PNG 渲染
 ├── data/
-│   ├── mockScreens.ts         # 4 套原创矢量演练示意图生成器（540×960，无第三方商标）
+│   ├── generatedScreensMeta.ts # 21 张模拟手机界面的 DOM 实测红圈坐标（脚本生成）
 │   └── templates.ts           # 4 套内置高频教程模板（关自动续费 / 发定位 / 医院挂号 / 调大字体）
 └── components/
     ├── HomeView.tsx           # 首页（评委 1 键直达示例 + 4 大模板 + 自制库）
-    ├── ElderPracticeView.tsx  # 长辈演练端（首屏解锁声效 + 全屏单步演练 + 自动演示 + 通关页）
+    ├── ElderPracticeView.tsx  # 长辈演练端（首屏解锁声效 + 全屏单步演练 + 自动演示 + 通关页 + 告诉孩子）
     ├── CreatorStudioView.tsx  # 子女制作端（批量上传 + 红圈定位 + 马赛克打码 + 录音 + 导出弹窗）
-    ├── PrintableA4View.tsx    # 可打印 A4 折叠图解页（支持 4 格折页 / 2 格特大字排版）
-    └── ShareExportModal.tsx   # 一键交付中心（在线演练/短链二维码/离线 HTML/A4 折页/备份包）
+    ├── PrintableA4View.tsx    # 可打印 A4 折页（双列口袋折页 / 单列特大字）
+    └── ShareExportModal.tsx   # 一键交付中心（在线演练/二维码/离线 HTML/A4 折页/备份包）
+```
+
+### 3.3 演练状态机（长辈端）
+
+```mermaid
+stateDiagram-v2
+  [*] --> intro
+  intro --> practicing: 开始学习（带声音）/ 盲练考核
+  intro --> demo: 先看演示（全部步骤）
+  demo --> intro: 演示完全部步骤
+  practicing --> step_success: 点中红圈
+  practicing --> practicing: 点错（红圈闪动 + 重播语音，3 次出箭头）
+  practicing --> demo: 看不懂？只演示当前这一步
+  demo --> practicing: 单步演示结束 / 我自己来点（回到原步骤）
+  step_success --> practicing: 下一步
+  step_success --> completed: 最后一步
+  completed --> practicing: 盲练一遍 / 再练一遍
 ```
 
 ## 4. 关键技术细节

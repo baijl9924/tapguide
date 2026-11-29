@@ -21,6 +21,15 @@ describe('offlineHtml single-file exporter', () => {
     expect(html).not.toMatch(/<link[^>]+href=["']https?:/i);
   });
 
+  it('lets the parent report "我学会了" back to the child from the offline file too', () => {
+    const html = generateOfflineHtml(BUILTIN_TEMPLATES[2]);
+    expect(html).toContain('id="btn-tell"');
+    expect(html).toContain('告诉孩子：我学会了');
+    expect(html).toContain('execCommand');
+    // still no network dependencies introduced by the share button
+    expect(html).not.toMatch(/fetch\(|XMLHttpRequest/);
+  });
+
   it('escapes HTML tags in title and subtitle to prevent XSS injection', () => {
     const malicious: Tutorial = {
       id: 'xss-1',

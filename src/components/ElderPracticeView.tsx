@@ -17,6 +17,7 @@ import {
   EyeOff,
   Flame,
   Home,
+  MessageCircleHeart,
   Play,
   Printer,
   RotateCcw,
@@ -46,6 +47,8 @@ import {
   stopAllVoice,
   unlockAudioOnGesture,
 } from '../services/audio';
+import { shareOrCopyText } from '../services/share';
+import { buildMasteryMessage } from '../core/masteryMessage';
 
 interface ElderPracticeViewProps {
   tutorial: Tutorial;
@@ -76,6 +79,9 @@ export function ElderPracticeView({
     height: 1688,
   });
   const [imgLoadFailed, setImgLoadFailed] = useState(false);
+  const [reportStatus, setReportStatus] = useState<'idle' | 'shared' | 'copied' | 'failed'>(
+    'idle',
+  );
   const [missRipple, setMissRipple] = useState<{ point: Point; key: number } | null>(
     null,
   );
@@ -244,8 +250,30 @@ export function ElderPracticeView({
     dispatch({ type: 'START_DEMO' });
   };
 
+  /** "看不懂？" mid-practice: demo just this step, then resume right here. */
+  const handleDemoCurrentStep = () => {
+    unlockAudioOnGesture();
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    if (state.phase === 'practicing') {
+      dispatch({ type: 'DEMO_CURRENT_STEP' });
+    } else {
+      dispatch({ type: 'START_DEMO' });
+    }
+  };
+
+  const handleStopDemo = () => {
+    unlockAudioOnGesture();
+    clearDemoTimers();
+    if (state.demoScope === 'step') {
+      dispatch({ type: 'DEMO_STOP' });
+    } else {
+      handleStartPractice('guided');
+    }
+  };
+
   const handleRestart = (mode?: PracticeMode) => {
     unlockAudioOnGesture();
+    setReportStatus('idle');
     dispatch({ type: 'RESTART', now: Date.now(), mode });
   };
 
@@ -337,23 +365,8 @@ export function ElderPracticeView({
             {tutorial.subtitle || '第 1 遍跟着红框点，第 2 遍自己试，练完就记住！'}
           </p>
 
-          {/* Clean 2x2 Step Roadmap */}
-          <div className="mt-6 grid w-full grid-cols-2 gap-2.5">
-            {tutorial.steps.slice(0, 6).map((s, idx) => (
-              <div
-                key={s.id}
-                className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3 text-left text-sm font-bold text-[#1F2937]"
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5252A] text-xs font-black text-white">
-                  {idx + 1}
-                </span>
-                <span className="truncate">{s.text}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Primary Gesture-Unlock CTAs */}
-          <div className="mt-8 w-full space-y-3">
+          {/* Primary Gesture-Unlock CTAs — kept above the fold on small phones */}
+          <div className="mt-7 w-full space-y-3">
             <button
               type="button"
               onClick={() => handleStartPractice('guided')}
@@ -388,6 +401,26 @@ export function ElderPracticeView({
             <ShieldCheck className="h-5 w-5 shrink-0" />
             模拟练习放心点，点错了也不会扣费
           </div>
+
+          {/* Full-text step roadmap: elders must be able to read every step, never "点左上角「预…」" */}
+          <section className="mt-8 w-full text-left" aria-label="要学的步骤">
+            <h2 className="mb-2.5 text-base font-black text-[#374151]">
+              一共要点 {tutorial.steps.length} 下：
+            </h2>
+            <ol className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
+              {tutorial.steps.map((s, idx) => (
+                <li
+                  key={s.id}
+                  className="flex items-start gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-base font-bold leading-snug text-[#1F2937]"
+                >
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5252A] text-xs font-black text-white">
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 break-words">{s.text}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
         </main>
       </div>
     );
@@ -399,6 +432,46 @@ export function ElderPracticeView({
   if (state.phase === 'completed') {
     const durationSec = getDurationSeconds(state);
     const isBlindMastery = state.mode === 'blind';
+    const masteryMessage = buildMasteryMessage({
+      title: tutorial.title,
+      mode: state.mode,
+      totalSteps: state.totalSteps,
+      firstTrySteps: state.firstTrySteps,
+      durationSec,
+    });
+
+    const handleTellChild = async () => {
+      const outcome = await shareOrCopyText(masteryMessage, '我学会啦');
+      setReportStatus(outcome === 'cancelled' ? 'idle' : outcome);
+    };
+
+    // Close the loop: parent tells the child "我学会了" (system share / copy → WeChat)
+    const tellChildBlock = (
+      <div className="rounded-2xl border-2 border-[#07C160]/40 bg-[#F0FDF4] p-3.5 text-left">
+        <button
+          type="button"
+          data-testid="tell-child-btn"
+          onClick={() => void handleTellChild()}
+          className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#07C160] px-5 text-xl font-black text-white shadow-md shadow-[#07C160]/25 transition hover:bg-[#059669] active:scale-[0.98]"
+        >
+          <MessageCircleHeart className="h-6 w-6 shrink-0" />
+          告诉孩子：我学会了
+        </button>
+        <p
+          data-testid="tell-child-status"
+          className="mt-2.5 text-base font-bold leading-relaxed text-[#065F46]"
+          aria-live="polite"
+        >
+          {reportStatus === 'copied'
+            ? '已复制好啦！打开微信，在和孩子的聊天框里长按 → 点「粘贴」→ 发送。'
+            : reportStatus === 'shared'
+              ? '已经发出去啦，孩子收到会很开心！'
+              : reportStatus === 'failed'
+                ? '没复制成功，可以直接截个屏发给孩子。'
+                : `会发这句话：“${masteryMessage}”`}
+        </p>
+      </div>
+    );
 
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#F5F6F8] px-5 py-8 text-center text-[#111827]">
@@ -452,6 +525,7 @@ export function ElderPracticeView({
           </div>
 
           <div className="mt-7 space-y-3">
+            {isBlindMastery && tellChildBlock}
             {!isBlindMastery ? (
               <>
                 <button
@@ -463,6 +537,7 @@ export function ElderPracticeView({
                   <Flame className="h-6 w-6 text-amber-400" />
                   关掉红圈，盲练一遍巩固！
                 </button>
+                {tellChildBlock}
                 <button
                   type="button"
                   onClick={() => handleRestart('guided')}
@@ -476,7 +551,7 @@ export function ElderPracticeView({
               <button
                 type="button"
                 onClick={() => handleRestart('blind')}
-                className="flex min-h-[64px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#07C160] px-6 text-2xl font-black text-white shadow-lg transition hover:bg-[#059669]"
+                className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[#E5E7EB] bg-[#F9FAFB] px-6 text-xl font-extrabold text-[#111827] transition hover:bg-[#F3F4F6]"
               >
                 <RotateCcw className="h-6 w-6" />
                 再盲练一遍（更熟练）
@@ -544,7 +619,7 @@ export function ElderPracticeView({
             stopAllVoice();
             onExit();
           }}
-          className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-white/10 px-3.5 text-base font-bold text-white transition hover:bg-white/20"
+          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/10 px-3.5 text-base font-bold text-white transition hover:bg-white/20"
         >
           <ArrowLeft className="h-5 w-5" />
           退出
@@ -596,7 +671,7 @@ export function ElderPracticeView({
           <button
             type="button"
             onClick={() => setXlFont((v) => !v)}
-            className={`inline-flex min-h-[48px] items-center gap-1 rounded-xl px-3 text-base font-bold transition ${
+            className={`inline-flex min-h-[48px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-base font-bold transition ${
               xlFont
                 ? 'bg-[#07C160] text-white'
                 : 'bg-white/10 text-white hover:bg-white/20'
@@ -613,12 +688,14 @@ export function ElderPracticeView({
       {isDemo && (
         <div className="flex shrink-0 items-center justify-between gap-2 bg-amber-300 px-4 py-2 text-[#451A03]">
           <span className="text-base font-extrabold sm:text-lg">
-            自动演示中：看小手点哪里，看完就能自己试！
+            {state.demoScope === 'step'
+              ? `看小手怎么点第 ${state.currentStepIndex + 1} 步，看完接着练`
+              : '自动演示中：看小手点哪里，看完就能自己试！'}
           </span>
           <button
             type="button"
-            onClick={() => handleStartPractice('guided')}
-            className="min-h-[40px] shrink-0 rounded-xl bg-[#1E1B18] px-4 text-sm font-extrabold text-white"
+            onClick={handleStopDemo}
+            className="min-h-[48px] shrink-0 rounded-xl bg-[#1E1B18] px-4 text-base font-extrabold text-white"
           >
             我自己来点
           </button>
@@ -868,28 +945,31 @@ export function ElderPracticeView({
             </div>
 
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-[#6B7280]">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {!isDemo && (
+                  <button
+                    type="button"
+                    data-testid="demo-current-step-btn"
+                    onClick={handleDemoCurrentStep}
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-[#FEF3C7] px-3.5 text-base font-extrabold text-[#92400E] hover:bg-[#FDE68A] active:scale-[0.98]"
+                  >
+                    <Eye className="h-5 w-5 shrink-0" />
+                    看不懂？看小手点一遍
+                  </button>
+                )}
                 {!currentStep.audioDataUrl && (
                   <button
                     type="button"
                     onClick={() => setSlowVoice((v) => !v)}
-                    className="rounded-lg bg-[#F3F4F6] px-2.5 py-1 text-xs font-extrabold text-[#374151] hover:bg-[#E5E7EB]"
+                    aria-pressed={slowVoice}
+                    className="inline-flex min-h-[48px] items-center rounded-xl bg-[#F3F4F6] px-3.5 text-base font-extrabold text-[#374151] hover:bg-[#E5E7EB]"
                   >
-                    语速：{slowVoice ? '慢速（推荐）' : '正常'}
-                  </button>
-                )}
-                {!isDemo && (
-                  <button
-                    type="button"
-                    onClick={handleStartDemo}
-                    className="rounded-lg bg-[#FEF3C7] px-2.5 py-1 text-xs font-extrabold text-[#92400E] hover:bg-[#FDE68A]"
-                  >
-                    看不懂？看一遍演示
+                    {slowVoice ? '慢速朗读' : '正常语速'}
                   </button>
                 )}
               </div>
 
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#059669]">
+              <span className="hidden items-center gap-1 text-sm font-bold text-[#059669] sm:inline-flex">
                 <ShieldCheck className="h-4 w-4" />
                 {isBlind
                   ? '盲练考核中 · 错 2 次自动亮提示'

@@ -165,6 +165,8 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
       <div id="done-badge" class="badge">第 1 遍带练完成</div>
       <h1 id="done-title">学会啦！您真棒！</h1>
       <p id="done-stat" class="sub"></p>
+      <button id="btn-tell" class="btn-primary" style="background:#07C160;">告诉孩子：我学会了</button>
+      <p id="tell-status" class="sub" style="font-size:16px;margin-top:-6px;"></p>
       <button id="btn-next-blind" class="btn-primary">关掉红圈，盲练一遍巩固！</button>
       <button id="btn-retry" class="btn-secondary" style="margin-bottom:10px;">再跟着红圈练一遍</button>
       <button id="btn-done-home" class="btn-secondary">回到封面</button>
@@ -177,6 +179,7 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
   const steps = DATA.steps || [];
   let idx = 0, wrong = 0, firstTry = 0, startTs = 0, locked = false, demoTimer = null, isDemo = false, mode = 'guided', xlFont = false;
   let rect = { x: 0, y: 0, w: 0, h: 0 };
+  let lastReport = null;
   let audioCtx = null, currentAudio = null;
   const $ = (id) => document.getElementById(id);
   $('intro-count').textContent = steps.length;
@@ -191,7 +194,17 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
       if (AC && !audioCtx) audioCtx = new AC();
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
-    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        if (!window.__tgPrimed && typeof SpeechSynthesisUtterance !== 'undefined') {
+          var primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0; primer.lang = 'zh-CN';
+          window.speechSynthesis.speak(primer);
+          window.__tgPrimed = true;
+        }
+      }
+    } catch (e) {}
   }
 
   function chime(ok) {
@@ -368,6 +381,9 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
           $('done-badge').textContent = mode === 'blind' ? '第 2 遍 · 盲练通关' : '第 1 遍 · 带练完成';
           $('done-title').textContent = mode === 'blind' ? '彻底学会啦！' : '学会啦！您真棒！';
           $('done-stat').textContent = '完成全部 ' + steps.length + ' 步 · 一次点对 ' + firstTry + ' 步 · 用时 ' + sec + ' 秒';
+          lastReport = { mode: mode, total: steps.length, firstTry: firstTry, sec: sec };
+          $('tell-status').textContent = '';
+          $('btn-next-blind').style.display = mode === 'blind' ? 'none' : '';
           show('s-done');
           speakTts('学会啦，您真棒！');
         } else {
@@ -404,6 +420,41 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
   $('btn-demo').onclick = startDemo;
   $('btn-home').onclick = () => { clearTimeout(demoTimer); isDemo = false; stopVoice(); show('s-intro'); };
   $('btn-done-home').onclick = () => { stopVoice(); show('s-intro'); };
+  $('btn-tell').onclick = function() {
+    if (!lastReport) return;
+    var title = (DATA.title || '').trim() || '手机操作';
+    var r = lastReport;
+    var head = r.mode === 'blind'
+      ? '我把《' + title + '》练会啦！关掉红圈也能自己点完全部 ' + r.total + ' 步。'
+      : '我跟着红圈练完了《' + title + '》，' + r.total + ' 步都点对了。';
+    var dur = r.sec < 60 ? r.sec + ' 秒' : Math.floor(r.sec / 60) + ' 分 ' + (r.sec % 60) + ' 秒';
+    var ft = Math.min(r.firstTry, r.total);
+    var msg = head + '（' + (ft > 0 ? '一次就点对 ' + ft + ' 步，' : '') + '用了 ' + dur + '）'
+      + (r.mode === 'blind' ? '下回在真手机上我自己来试试。' : '我再关掉红圈练一遍。') + '——来自「手把手卡片」';
+    var status = $('tell-status');
+    function copied(ok) {
+      status.textContent = ok
+        ? '已复制好啦！打开微信，在和孩子的聊天框里长按 → 点「粘贴」→ 发送。'
+        : '没复制成功，可以直接截个屏发给孩子。';
+    }
+    function legacyCopy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = msg; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, msg.length);
+        var ok = document.execCommand('copy'); document.body.removeChild(ta); copied(ok);
+      } catch (e) { copied(false); }
+    }
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (navigator.share && coarse) {
+      navigator.share({ text: msg }).then(function(){ status.textContent = '已经发出去啦，孩子收到会很开心！'; })
+        .catch(function(err){ if (!err || err.name !== 'AbortError') legacyCopy(); });
+    } else if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(msg).then(function(){ copied(true); }, legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  };
   $('btn-speak').onclick = () => { if (steps[idx]) speakStep(steps[idx], idx + 1); };
   $('btn-font').onclick = () => { xlFont = !xlFont; $('prompt-text').classList.toggle('xl', xlFont); $('btn-font').textContent = xlFont ? '标准字' : '特大字'; };
   window.addEventListener('resize', layout);
