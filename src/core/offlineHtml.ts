@@ -99,7 +99,6 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
   .speak-btn { flex-shrink: 0; width: 64px; height: 64px; border-radius: 18px; border: none; background: #FEE2E2; color: #B91C1C; font-size: 26px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
   .speak-btn small { font-size: 12px; margin-top: 4px; }
   .prompt-text { flex: 1; font-size: 28px; line-height: 1.35; font-weight: 900; color: var(--ink); word-break: break-word; }
-  .prompt-text.xl { font-size: 34px; }
   .demo-bar { background: #FCD34D; color: #451A03; text-align: center; padding: 8px; font-size: 17px; font-weight: 800; display: none; }
   .demo-bar.show { display: block; }
 
@@ -140,7 +139,7 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
     <div class="topbar">
       <button id="btn-home" class="top-btn">首页</button>
       <div id="step-pill" class="step-pill">第 1 步 / 共 1 步</div>
-      <button id="btn-font" class="top-btn">特大字</button>
+      <span class="top-btn" aria-hidden="true" style="visibility:hidden;">首页</span>
     </div>
     <div id="demo-bar" class="demo-bar">正在演示每一步点哪里… 看完就能自己练</div>
     <div id="stage" class="stage">
@@ -177,7 +176,7 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
 (function(){
   const DATA = ${embeddedPayload};
   const steps = DATA.steps || [];
-  let idx = 0, wrong = 0, firstTry = 0, startTs = 0, locked = false, demoTimer = null, isDemo = false, mode = 'guided', xlFont = false;
+  let idx = 0, wrong = 0, firstTry = 0, startTs = 0, locked = false, demoTimer = null, isDemo = false, mode = 'guided';
   let rect = { x: 0, y: 0, w: 0, h: 0 };
   let lastReport = null;
   let audioCtx = null, currentAudio = null;
@@ -456,7 +455,6 @@ export function generateOfflineHtml(tutorial: Tutorial): string {
     }
   };
   $('btn-speak').onclick = () => { if (steps[idx]) speakStep(steps[idx], idx + 1); };
-  $('btn-font').onclick = () => { xlFont = !xlFont; $('prompt-text').classList.toggle('xl', xlFont); $('btn-font').textContent = xlFont ? '标准字' : '特大字'; };
   window.addEventListener('resize', layout);
 })();
 </script>

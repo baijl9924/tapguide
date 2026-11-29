@@ -23,7 +23,6 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
-  Type,
   Volume2,
 } from 'lucide-react';
 import {
@@ -68,7 +67,6 @@ export function ElderPracticeView({
     tutorial.steps.length,
     (count) => createPracticeState(count, 'guided'),
   );
-  const [xlFont, setXlFont] = useState(false);
   const [slowVoice, setSlowVoice] = useState(true);
   const [spotlightOn, setSpotlightOn] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -612,14 +610,14 @@ export function ElderPracticeView({
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#0D1A14] text-white select-none">
       {/* High-Contrast Deep Pine Top Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#12241C] px-3 py-2.5 sm:px-5">
+      <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-white/10 bg-[#12241C] px-3 py-2.5 sm:px-5">
         <button
           type="button"
           onClick={() => {
             stopAllVoice();
             onExit();
           }}
-          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/10 px-3.5 text-base font-bold text-white transition hover:bg-white/20"
+          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 justify-self-start whitespace-nowrap rounded-xl bg-white/10 px-3.5 text-base font-bold text-white transition hover:bg-white/20"
         >
           <ArrowLeft className="h-5 w-5" />
           退出
@@ -652,7 +650,7 @@ export function ElderPracticeView({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-end gap-1.5">
           {!isBlind && (
             <button
               type="button"
@@ -668,19 +666,6 @@ export function ElderPracticeView({
               聚光
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setXlFont((v) => !v)}
-            className={`inline-flex min-h-[48px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-base font-bold transition ${
-              xlFont
-                ? 'bg-[#07C160] text-white'
-                : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
-            aria-label="切换特大字"
-          >
-            <Type className="h-4 w-4" />
-            <span>{xlFont ? '标准字' : '特大字'}</span>
-          </button>
         </div>
       </header>
 
@@ -935,9 +920,7 @@ export function ElderPracticeView({
               <div className="min-w-0 flex-1">
                 <p
                   data-testid="elder-step-prompt"
-                  className={`font-black leading-snug text-[#111827] ${
-                    xlFont ? 'text-[34px]' : 'text-[28px]'
-                  }`}
+                  className="text-[28px] font-black leading-snug text-[#111827]"
                 >
                   第 {state.currentStepIndex + 1} 步：{currentStep.text}
                 </p>
