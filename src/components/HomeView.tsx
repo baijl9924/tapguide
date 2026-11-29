@@ -244,11 +244,13 @@ export function HomeView({
                 </span>
               </h1>
 
-              {/* Authentic Relatable WeChat Mom Quote (Human Voice, Zero Marketing Fluff) */}
+              {/* Authentic Relatable WeChat Mom Quote (Human Voice, Real Mom Portrait) */}
               <div className="tg-hero-rise-2 mt-7 flex items-start gap-3 rounded-2xl bg-[#F5F6F8] p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#07C160] text-sm font-black text-white">
-                  妈
-                </div>
+                <img
+                  src="./screens/avatar-mom-thumb.jpg"
+                  alt="妈妈头像"
+                  className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-xs ring-1 ring-black/5"
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#6B7280]">
                     <span>妈妈发来一段 18 秒语音</span>

@@ -26,11 +26,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.255,
+      "y": 0.261,
       "r": 0.09,
       "shape": "rect",
       "w": 0.94,
-      "h": 0.083
+      "h": 0.081
     }
   },
   "autopay-03": {
@@ -39,11 +39,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.722,
-      "y": 0.205,
-      "r": 0.104,
+      "y": 0.201,
+      "r": 0.1,
       "shape": "rect",
       "w": 0.464,
-      "h": 0.142
+      "h": 0.138
     }
   },
   "autopay-04": {
@@ -52,11 +52,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.598,
+      "y": 0.651,
       "r": 0.09,
       "shape": "rect",
       "w": 0.94,
-      "h": 0.098
+      "h": 0.096
     }
   },
   "autopay-05": {
@@ -65,11 +65,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.418,
+      "y": 0.408,
       "r": 0.09,
       "shape": "rect",
       "w": 0.94,
-      "h": 0.081
+      "h": 0.078
     }
   },
   "autopay-06": {
@@ -78,7 +78,7 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.563,
+      "y": 0.637,
       "r": 0.09,
       "shape": "rect",
       "w": 0.938,
@@ -91,11 +91,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.155,
+      "y": 0.205,
       "r": 0.09,
       "shape": "rect",
       "w": 0.94,
-      "h": 0.104
+      "h": 0.1
     }
   },
   "location-02": {
@@ -115,8 +115,8 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.848,
-      "y": 0.771,
-      "r": 0.125,
+      "y": 0.764,
+      "r": 0.121,
       "shape": "circle"
     }
   },
@@ -126,11 +126,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.779,
+      "y": 0.784,
       "r": 0.09,
       "shape": "rect",
       "w": 0.94,
-      "h": 0.108
+      "h": 0.109
     }
   },
   "location-05": {
@@ -151,12 +151,12 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "width": 780,
     "height": 1688,
     "target": {
-      "x": 0.26,
-      "y": 0.444,
-      "r": 0.13,
+      "x": 0.261,
+      "y": 0.411,
+      "r": 0.119,
       "shape": "rect",
-      "w": 0.469,
-      "h": 0.174
+      "w": 0.47,
+      "h": 0.161
     }
   },
   "hospital-02": {
@@ -164,11 +164,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "width": 780,
     "height": 1688,
     "target": {
-      "x": 0.644,
-      "y": 0.229,
+      "x": 0.641,
+      "y": 0.263,
       "r": 0.09,
       "shape": "rect",
-      "w": 0.661,
+      "w": 0.666,
       "h": 0.097
     }
   },
@@ -177,11 +177,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "width": 780,
     "height": 1688,
     "target": {
-      "x": 0.787,
-      "y": 0.412,
+      "x": 0.793,
+      "y": 0.403,
       "r": 0.09,
       "shape": "rect",
-      "w": 0.296,
+      "w": 0.29,
       "h": 0.055
     }
   },
@@ -216,9 +216,9 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "width": 780,
     "height": 1688,
     "target": {
-      "x": 0.848,
-      "y": 0.393,
-      "r": 0.124,
+      "x": 0.852,
+      "y": 0.459,
+      "r": 0.119,
       "shape": "circle"
     }
   },
@@ -228,11 +228,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.627,
+      "y": 0.717,
       "r": 0.09,
       "shape": "rect",
       "w": 0.938,
-      "h": 0.09
+      "h": 0.088
     }
   },
   "font-03": {
@@ -241,11 +241,11 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.5,
-      "y": 0.584,
+      "y": 0.587,
       "r": 0.09,
       "shape": "rect",
       "w": 0.938,
-      "h": 0.087
+      "h": 0.084
     }
   },
   "font-04": {
@@ -254,7 +254,7 @@ export const GENERATED_SCREENS: Record<string, GeneratedScreenAsset> = {
     "height": 1688,
     "target": {
       "x": 0.887,
-      "y": 0.919,
+      "y": 0.922,
       "r": 0.085,
       "shape": "circle"
     }
