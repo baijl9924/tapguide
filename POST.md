@@ -27,6 +27,8 @@
 **一句话介绍**：
 **30 秒上传几张手机截图、点一下画红圈、录一句家乡话，即可生成一份“点错了也不会扣费”的模拟手机练习；长辈在模拟屏上一屏只练一步，必须亲手点中红圈才能进入下一步，配温暖真人语音，练两遍形成肌肉记忆，再去真手机上操作。**
 
+![手把手卡片 TapGuide 首页：打开即可在右侧手机试戳红框](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/01-home-hero.png)
+
 ### 与传统图文说明书的核心区别
 市面上常见的适老化攻略本质上是**被动“看图读字”**——长辈在聊天窗口和目标 App 之间来回切换，依然怕点错不敢下手。**TapGuide 把“看说明”升级成了“动手练”**：
 
@@ -45,6 +47,8 @@
 2. **和孩子联系（3 套）**：《给家人发送当前位置》（5 步）、《给孩子打视频电话》（4 步）、《把手机里的照片发给孩子》（4 步）
 3. **看病 · 买菜（2 套）**：《手机提前预约医院挂号》（5 步）、《买菜时出示付款码》（3 步）
 4. **手机设置（2 套）**：《把手机字体调大不费眼》（5 步）、《连上家里的 Wi-Fi 省流量》（4 步）
+
+![新增防诈骗来电拉黑、识破钓鱼短信、连 Wi-Fi 等原创模拟手机界面](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/13-new-screens-scam-wifi.jpg)
 
 不在列表里的个性化操作（如打车、交水电费、查医保余额），点 **「用我的截图做一张」**，内置**本地马赛克涂抹画笔**先在本机遮挡手机号与余额，30 秒就能生成加密微信短链发给长辈。
 
@@ -69,8 +73,24 @@
 1. **一键开练**：在首页点击 **「开始演练：教妈妈关掉自动续费」**（也可以直接在右侧拟真手机上点红框试玩，或往下翻按 4 类筛选体验全部 10 个场景）。
 2. **解锁真人语音**：封面页点击大绿按钮 **「开始学习（带声音）」**，解锁浏览器与微信音频策略，自动播放温暖真人语音引导。
 3. **亲手点红圈闯关**：一屏只教一步，底部为 28px 高对比度大字。点中红框即播正向音效并前进；可以刻意**点错 3 次**体验「点这里」动态箭头兜底，或点底部 **「看不懂？看小手点一遍」** 体验“只演示当前步骤、看完保留进度继续练”。
+
+![长辈全屏单步演练：SVG 聚光灯压暗无关区域、空心呼吸红框 100% 不挡字](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/03-elder-autopay-step4.png)
+
+![手机竖屏单步求助演示：小手只演示当前这一步，看完留在原步骤继续练](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/09-mobile-step-demo-resume.png)
+
 4. **盲练巩固 + 告诉孩子**：练完 6 步进入通关页，点 **「关掉红圈，盲练一遍巩固！」** 检验真掌握（错 2 次自动温柔亮框）；练完点 **「告诉孩子：我学会了」** 一键复制/分享战报发回微信。
+
+![通关页：一键进入关红框盲练巩固，并支持「告诉孩子：我学会了」回报微信](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/10-mobile-done-tell-child.png)
+
 5. **自制教程 + 端到端加密云端分享**：回首页点 **「我也来做一个」** → 上传截图（没截图可点右侧任意常用场景载入修改）→ 放红圈/打马赛克/录语音 → 点右上角 **「生成与交付」** → 点 **「加密上传，生成微信短链」**，即可得到带二维码的 `?s=...#k=...` 加密链接；用新标签/无痕窗口打开即可直接解密开练，回到原窗口点 **「立即销毁云端链接」** 即可立刻作废原链接（同时支持导出零依赖离线 HTML 与省墨 A4 折页）。
+
+![子女 3 栏制作台：点一下放红框、本地马赛克打码、15 秒方言原声录制](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/06-creator-workbench.png)
+
+![AES-256-GCM 端到端加密云端短链与微信扫码弹窗：密钥仅在 #k= 片段不传服务器，支持 1/7/30 天过期与一键销毁](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/14-cloud-e2ee-share-modal.png)
+
+![跨设备手机打开加密短链：本地解密后直接进入全屏长辈演练](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/15-mobile-cloud-decrypted-practice.png)
+
+![省墨 A4 口袋折页：纯白底省墨排版，支持直接打印或导出 1080px 微信大字长图](https://fastly.jsdelivr.net/gh/baijl9924/tapguide@9c570c4/docs/screenshots/08-printable-a4-6steps.png)
 
 ---
 
