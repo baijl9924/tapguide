@@ -4,9 +4,9 @@
 
 2026 Qoder 高校创造力大赛（阿里云天池 `532536`）· **Hack4Good 技术向善赛道** 参赛作品。
 
-> **在线体验（Qoder Sites）**：https://tapguide-c0eb8y8o8rn.qoder.website
+> **在线体验（Qoder Sites 全栈）**：https://tapguide-7nt7zok10y7.qoder.zone
 > **评委 30 秒体验**：打开链接 → 点「开始演练：教妈妈关掉自动续费」→「开始学习（带声音）」→ 亲手点红圈走完 6 步 → 完成页点「关掉红圈，盲练一遍巩固！」。
-> 直达链接：https://tapguide-c0eb8y8o8rn.qoder.website/?play=tpl-wechat-autopay （另有 `tpl-send-location` / `tpl-hospital-booking` / `tpl-big-font` / `tpl-video-call` / `tpl-send-photo` / `tpl-pay-code` / `tpl-block-scam-call` / `tpl-report-scam-sms` / `tpl-home-wifi`）
+> 直达链接：https://tapguide-7nt7zok10y7.qoder.zone/?play=tpl-wechat-autopay （另有 `tpl-send-location` / `tpl-hospital-booking` / `tpl-big-font` / `tpl-video-call` / `tpl-send-photo` / `tpl-pay-code` / `tpl-block-scam-call` / `tpl-report-scam-sms` / `tpl-home-wifi`）
 
 ---
 
